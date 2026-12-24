@@ -4,7 +4,7 @@ Gra towarzyska na telefony, 3–16 osób. Wszyscy widzą to samo miejsce lub rze
 
 **Graj:** https://fifsok-star.github.io/Szpieg/
 
-[Film z przykładową rozgrywką (55 s)](https://fifsok-star.github.io/Szpieg/wideo/prezentacja.mp4)
+[Film z przykładową rozgrywką (56 s)](https://fifsok-star.github.io/Szpieg/wideo/prezentacja.mp4)
 
 ## Instalacja na telefonie
 
