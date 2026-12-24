@@ -126,11 +126,13 @@ const E = {
     const x = w.r.wynik, S = x.szpiedzy.map(G), k = G(x.kto), dw = w.r.ilu === 2;
     const [t, o] = { zlapany: [dw ? 'Szpiedzy złapani!' : 'Szpieg złapany!', `${esc(k.nick)} trafia w dziesiątkę.`], zgadl: ['Szpieg wygrywa!', `${esc(k.nick)} odgaduje hasło.`],
       niezgadl: [dw ? 'Obaj szpiedzy wpadli!' : 'Szpieg wpadł!', `Strzał: ${esc(x.strzal?.nazwa || '')}. Nie tym razem.`], pudlo: [`${S.length > 1 ? 'Szpiedzy to' : 'Szpieg to'} ${S.map(p => esc(p.nick)).join(' i ')}!`, `<b>${esc(k.nick)}</b> wskazuje: <b>${esc(G(x.cel).nick)}</b>. Pudło!`], pominieta: ['Runda przerwana', 'Nikt nie dostaje punktów.'] }[x.typ];
-    const L = [...w.gracze].sort((a, b) => b.pkt - a.pkt), ost = w.runda >= w.rund;
+    const L = [...w.gracze].sort((a, b) => b.pkt - a.pkt), ost = x.ostatnia, got = x.dalej.includes(w.ja), brak = w.gracze.filter(p => p.on && !x.dalej.includes(p.id));
     return `${gora(rundaT())}<div class="ogl alarm"><h2>${t}</h2><p>${o}</p></div>
     <div class="odkryte"><div><small>${S.length > 1 ? 'Szpiedzy' : 'Szpieg'}</small><span class="dwoje">${S.map(p => im(p.av)).join('')}</span>${S.map(p => esc(p.nick)).join(' i ')}</div><div><small>${w.r.kat === 'miejsce' ? 'Miejsce' : 'Rzecz'}</small>${im(x.haslo.img[0])}${esc(x.haslo.nazwa)}</div></div>
-    <div class="listaosob rosnij przewin">${L.map(p => { const z = x.zm[p.id]; return `<div class="wiersz ${p.id === w.ja ? 'ty' : ''}">${im(p.av)}${esc(p.nick)}${z ? `<span class="zm ${z < 0 ? 'minus' : ''}">${z > 0 ? '+' : '−'}${Math.abs(z)}</span>` : ''}<span class="suma">${p.pkt}</span></div>`; }).join('')}</div>
-    ${host() ? `<button class="btn" data-a="dalej">${ost ? 'Pokaż wyniki końcowe' : 'Następna runda'}</button>` : `<p class="srodek">${ost ? 'Za chwilę wyniki końcowe.' : 'Czekamy na kolejną rundę.'}</p>`}`;
+    <div class="listaosob rosnij przewin">${L.map(p => { const z = x.zm[p.id]; return `<div class="wiersz ${p.id === w.ja ? 'ty' : ''}">${im(p.av)}${esc(p.nick)}${!ost && x.dalej.includes(p.id) ? '<i class="tak" role="img" aria-label="gotowe"></i>' : ''}${z ? `<span class="zm ${z < 0 ? 'minus' : ''}">${z > 0 ? '+' : '−'}${Math.abs(z)}</span>` : ''}<span class="suma">${p.pkt}</span></div>`; }).join('')}</div>
+    ${ost ? (host() ? '<button class="btn" data-a="dalej">Pokaż wyniki końcowe</button>' : '<p class="srodek">Za chwilę wyniki końcowe.</p>')
+      : x.odlicz ? '<div class="odlicz" role="timer"><span>Następna runda za</span><b id="odlicz">5</b></div>'
+      : `${got ? `<p class="srodek czekaj">Czekamy: ${imiona(brak)}</p>` : '<button class="btn" data-a="dalej">Gotowe, gramy dalej</button>'}${host() ? '<button class="link" data-a="bezczekania">Zacznij bez czekania</button>' : ''}`}`;
   },
   koniec: () => {
     const L = [...w.gracze].sort((a, b) => b.pkt - a.pkt), m = p => 1 + L.filter(q => q.pkt > p.pkt).length;
@@ -157,7 +159,7 @@ function rysuj() {
     const lista = $('.przewin', app), sc = lista?.scrollTop, stary = app.dataset.e, n = $('#nick');
     if (n) ja.nick = n.value;
     const nowy = html === ostHtml ? html : E[ekran]();
-    karta.el.remove(); app.innerHTML = nowy; app.dataset.e = ekran; ostHtml = nowy;
+    karta.el.remove(); app.classList.toggle('spokoj', stary === ekran); app.innerHTML = nowy; app.dataset.e = ekran; ostHtml = nowy;
     if (stary === ekran && sc) { const l = $('.przewin', app); if (l) l.scrollTop = sc; }
   }
   wstawKarte();
@@ -180,8 +182,18 @@ function naWidok(v) {
   if (v.faza === 'pytania' && v.r.kolej[v.r.idx] === v.ja && (poprz?.r?.nrPyt !== v.r.nrPyt || poprz?.faza !== 'pytania')) { D.graj('ty'); D.wibruj([40, 50, 40]); }
   if (ekran !== v.faza) ekran = v.faza;
   if (pokoj instanceof Gosc) zapiszGoscia();
-  rysuj(); czuwaj();
+  if (v.r?.wynik?.odlicz) { if (!koniecOdl) { koniecOdl = Date.now() + 5000; ostSek = 0; } } else koniecOdl = 0;
+  rysuj(); tykaj(); czuwaj();
 }
+// odliczanie do kolejnej rundy
+let koniecOdl = 0, ostSek = 0;
+function tykaj() {
+  const e = $('#odlicz'); if (!e || !koniecOdl) return;
+  const n = Math.max(1, Math.ceil((koniecOdl - Date.now()) / 1000));
+  if (e.textContent !== String(n) || !ostSek) e.textContent = n;
+  if (n !== ostSek) { ostSek = n; D.graj('krok'); e.classList.remove('puls'); void e.offsetWidth; e.classList.add('puls'); }
+}
+setInterval(tykaj, 100);
 function zapiszGoscia() { const j = JSON.stringify({ czas: Date.now(), kod: pokoj.kod, pid: pokoj.pid }); try { sessionStorage.setItem('szpieg-gosc', j); localStorage.setItem('szpieg-gosc', j); } catch {} }
 const zapomnij = () => { for (const m of [sessionStorage, localStorage]) for (const k of ['szpieg-gosc', 'szpieg-host']) m.removeItem(k); };
 const BLEDY = { brak: 'Nie widzę takiego pokoju. Sprawdź kod i czy host ma otwartą grę.', siec: 'Nie mogę połączyć się z siecią. Sprawdź internet i spróbuj ponownie.', zajety: 'Ten nick jest już zajęty w tym pokoju. Wybierz inny.', trwa: 'W tym pokoju trwa już gra. Dołączysz, gdy się skończy.', pelny: `Pokój jest pełny (${MAX} osób).`, usuniety: 'Host usunął Cię z pokoju.', koniec: 'Host zamknął pokój.', nick: 'Wpisz swój nick, żeby zagrać.' };
@@ -225,7 +237,7 @@ const zamknij = () => $('.tlo')?.remove();
 let pasT;
 function pasek(t) { clearTimeout(pasT); $('.pasek')?.remove(); if (t) { const p = document.createElement('div'); p.className = 'pasek'; p.setAttribute('role', 'status'); p.textContent = t; document.body.append(p); } }
 function toast(t) { pasek(t); pasT = setTimeout(stanSieci, 2600); }
-const ZASADY = `<h2>Jak grać</h2><ol><li>Każdy zagląda do swojej karty. Wszyscy widzą to samo miejsce lub tę samą rzecz. Szpieg widzi tylko, że jest szpiegiem.</li><li>Gra losuje pytania. Widzą je wszyscy, ale odpowiada na głos tylko wskazana osoba. Odpowiadaj prawdziwie, ale nie zdradzaj za dużo.</li><li>Gdy każdy odpowie na jedno pytanie, można wskazać szpiega albo odgadnąć hasło. Jeśli nikt nie wie, rusza kolejna kolejka.</li><li>Host ustawia liczbę rund i szpiegów. Dwóch szpiegów można wybrać od 5 osób.</li></ol><h2 style="font-size:24px">Punkty</h2><ul><li>Trafnie wskazany szpieg: +1 dla Ciebie, −1 dla szpiega.</li><li>Pudło: −1 dla Ciebie, +1 dla szpiega. Runda się kończy i wszyscy widzą, kto był szpiegiem.</li><li>Szpieg odgaduje hasło: +2. Nie trafia: −1.</li><li>Dwóch szpiegów: nie wiedzą o sobie. Gdy jeden wpadnie, runda trwa, aż wpadnie drugi albo odgadnie hasło. Pudło też kończy rundę, a +1 dostaje każdy nieodkryty szpieg.</li></ul>`;
+const ZASADY = `<h2>Jak grać</h2><ol><li>Każdy zagląda do swojej karty. Wszyscy widzą to samo miejsce lub tę samą rzecz. Szpieg widzi tylko, że jest szpiegiem.</li><li>Gra losuje pytania. Widzą je wszyscy, ale odpowiada na głos tylko wskazana osoba. Odpowiadaj prawdziwie, ale nie zdradzaj za dużo.</li><li>Gdy każdy odpowie na jedno pytanie, można wskazać szpiega albo odgadnąć hasło. Jeśli nikt nie wie, rusza kolejna kolejka.</li><li>Po rundzie każdy klika „Gotowe”. Gdy klikną wszyscy, po 5 sekundach rusza następna.</li><li>Host ustawia liczbę rund i szpiegów. Dwóch szpiegów można wybrać od 5 osób.</li></ol><h2 style="font-size:24px">Punkty</h2><ul><li>Trafnie wskazany szpieg: +1 dla Ciebie, −1 dla szpiega.</li><li>Pudło: −1 dla Ciebie, +1 dla szpiega. Runda się kończy i wszyscy widzą, kto był szpiegiem.</li><li>Szpieg odgaduje hasło: +2. Nie trafia: −1.</li><li>Dwóch szpiegów: nie wiedzą o sobie. Gdy jeden wpadnie, runda trwa, aż wpadnie drugi albo odgadnie hasło. Pudło też kończy rundę, a +1 dostaje każdy nieodkryty szpieg.</li></ul>`;
 function menu() {
   const H = host(), gra = !['lobby', 'koniec', 'wynik'].includes(w.faza);
   arkusz(`<h2>Pokój ${esc(w.kod)}</h2>
@@ -285,7 +297,7 @@ const A = {
   wiem2: () => { zamknij(); akcja({ typ: 'wiem' }); },
   wyb: d => { wybor = d.w; rysuj(); },
   wskaz: () => wybor && akcja({ typ: 'wskaz', cel: +wybor }), haslo: () => wybor && akcja({ typ: 'haslo', h: wybor }), cofnij: () => akcja({ typ: 'cofnij' }),
-  dalej: () => akcja({ typ: 'dalej' }), lobby: () => { zamknij(); akcja({ typ: 'lobby' }); }, pomin: () => { zamknij(); akcja({ typ: 'pomin' }); },
+  dalej: () => akcja({ typ: 'dalej', runda: w.runda }), bezczekania: () => akcja({ typ: 'bezczekania' }), lobby: () => { zamknij(); akcja({ typ: 'lobby' }); }, pomin: () => { zamknij(); akcja({ typ: 'pomin' }); },
   menu, zasady: () => arkusz(ZASADY), zamknij, dzwiek: () => { D.przelacz(); menu(); },
   usuwanie: () => arkusz(`<h2>Kogo usunąć?</h2><div class="listaosob">${w.gracze.filter(p => !p.host).map(p => `<button data-a="wyrzuc" data-id="${p.id}">${im(p.av)}${esc(p.nick)}</button>`).join('')}</div>`),
   wyrzuc: d => { zamknij(); akcja({ typ: 'wyrzuc', kogo: +d.id }); },

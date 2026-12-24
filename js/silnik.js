@@ -44,6 +44,7 @@ export class Silnik {
     const s = this.s, r = s.r, p = this.g(id);
     if (!p || p.host) return false;
     s.gracze = s.gracze.filter(q => q !== p);
+    if (s.faza === 'wynik') this.sprawdz();
     if (s.faza === 'lobby' || s.faza === 'koniec' || s.faza === 'wynik') return true;
     if (s.gracze.length < MIN) { this.zakoncz(); return true; }
     const bylSzp = r.szpiedzy.includes(id);
@@ -111,8 +112,21 @@ export class Silnik {
     u.push(n); r.pyt = P[n]; r.nrPyt++;
   }
 
+  ostatnia() { return this.s.runda >= this.s.rund || this.s.gracze.length < MIN; }
+  // po odliczaniu, uruchamia host
+  nastepna() {
+    if (this.s.faza !== 'wynik' || !this.s.r.odlicz) return false;
+    if (this.ostatnia()) this.zakoncz(); else this.rozdaj();
+    return true;
+  }
+
   sprawdz() {
     const s = this.s, r = s.r;
+    if (s.faza === 'wynik') { // rozłączeni nie blokują reszty
+      const obecni = s.gracze.filter(p => p.on);
+      if (!r.odlicz && !this.ostatnia() && r.dalej?.length && obecni.every(p => r.dalej.includes(p.id))) { r.odlicz = true; return true; }
+      return false;
+    }
     if (s.faza === 'karty') {
       if (s.gracze.every(p => r.gotowi.includes(p.id))) this.kolejka();
     } else if (s.faza === 'decyzja') {
@@ -135,6 +149,7 @@ export class Silnik {
     const s = this.s, r = s.r;
     if (typ === 'zgadl') this.punkty(kto, 2);
     r.wynik = { typ, kto, strzal, cel, zm: r.zm };
+    r.dalej = []; r.odlicz = false;
     s.faza = 'wynik';
   }
 
@@ -184,8 +199,11 @@ export class Silnik {
         if (F !== 'zgaduje' || id !== r.kto || !r.lista.includes(a.h)) return false;
         if (a.h === r.haslo) this.wynik('zgadl', id, a.h, id); else this.wpadka('niezgadl', id, id, a.h);
         return true;
-      case 'dalej': if (!p.host || F !== 'wynik') return false;
-        if (s.runda >= s.rund || s.gracze.length < MIN) this.zakoncz(); else this.rozdaj(); return true;
+      case 'dalej': if (F !== 'wynik' || a.runda !== s.runda) return false;
+        if (this.ostatnia()) { if (!p.host) return false; this.zakoncz(); return true; }
+        r.dalej ??= []; if (r.dalej.includes(id)) return false;
+        r.dalej.push(id); this.sprawdz(); return true;
+      case 'bezczekania': if (!p.host || F !== 'wynik' || r.odlicz || this.ostatnia()) return false; r.odlicz = true; return true;
       case 'pomin': // host przerywa rundę bez punktów, np. gdy komuś padł telefon
         if (!p.host || ['lobby', 'wynik', 'koniec'].includes(F)) return false; this.wynik('pominieta', null); return true;
       case 'wyrzuc': return p.host && this.usun(a.kogo);
@@ -209,7 +227,7 @@ export class Silnik {
       wpadka: r.wpadka && { ...r.wpadka, strzal: r.wpadka.strzal && pok(r.wpadka.strzal) } };
     if (s.faza !== 'koniec') v.r.karta = szp ? { szpieg: true } : pok(r.haslo);
     if (s.faza === 'zgaduje' && r.kto === id) v.r.lista = r.lista.map(pok);
-    if (r.wynik && s.faza === 'wynik') v.r.wynik = { ...r.wynik, strzal: r.wynik.strzal && pok(r.wynik.strzal), szpiedzy: r.szpiedzy, haslo: pok(r.haslo) };
+    if (r.wynik && s.faza === 'wynik') v.r.wynik = { ...r.wynik, strzal: r.wynik.strzal && pok(r.wynik.strzal), szpiedzy: r.szpiedzy, haslo: pok(r.haslo), dalej: r.dalej || [], odlicz: !!r.odlicz, ostatnia: this.ostatnia() };
     return v;
   }
 }

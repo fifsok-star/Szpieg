@@ -43,7 +43,7 @@ export class Host {
     this.widziany[p.id] = Date.now();
     if (m.t === 'akcja' && m.n > p.n) {
       p.n = m.n;
-      if (['tryb', 'rundy', 'szpiegow', 'start', 'dalej', 'pomin', 'wyrzuc', 'lobby'].includes(m.a?.typ)) return;
+      if (['tryb', 'rundy', 'szpiegow', 'start', 'bezczekania', 'pomin', 'wyrzuc', 'lobby'].includes(m.a?.typ)) return;
       if (this.gra.akcja(p.id, m.a)) zm = true;
     }
     if (zm) this.zmiana(); else this.wyslijDo(p);
@@ -51,6 +51,7 @@ export class Host {
   obecnosc() {
     let zm = false;
     for (const p of this.gra.s.gracze) if (!p.host && p.on && Date.now() - (this.widziany[p.id] || 0) > 14000) { p.on = false; zm = true; }
+    if (zm && this.gra.s.faza === 'wynik') this.gra.sprawdz();
     if (zm) this.zmiana();
   }
   ja() { return this.gra.s.gracze.find(p => p.host); }
@@ -60,7 +61,9 @@ export class Host {
   }
   wyslijDo(p) { if (!p.host) this.doPid(p.pid, { seq: this.seq = Math.max(Date.now(), this.seq + 1), ack: p.n, w: this.gra.widok(p.id) }); }
   zmiana() {
-    const s = this.gra.s;
+    const s = this.gra.s, licz = s.faza === 'wynik' && s.r.odlicz;
+    if (licz && !this.start) this.start = setTimeout(() => { this.start = null; if (this.gra.nastepna()) this.zmiana(); }, 5000);
+    if (!licz && this.start) { clearTimeout(this.start); this.start = null; }
     try {
       const j = JSON.stringify({ czas: Date.now(), stan: s });
       sessionStorage.setItem('szpieg-host', j); localStorage.setItem('szpieg-host', j);
@@ -70,7 +73,7 @@ export class Host {
     this.naWidok(this.gra.widok(this.ja().id));
   }
   obudz() { const t = Date.now(); this.gra.s.gracze.forEach(p => { this.widziany[p.id] = t; }); this.siec.obudz(); this.zmiana(); }
-  wyjdz() { this.gra.s.gracze.forEach(p => { if (!p.host) this.doPid(p.pid, { blad: 'koniec' }); }); clearInterval(this.tik); setTimeout(() => this.siec.stop(), 700); }
+  wyjdz() { this.gra.s.gracze.forEach(p => { if (!p.host) this.doPid(p.pid, { blad: 'koniec' }); }); clearInterval(this.tik); clearTimeout(this.start); setTimeout(() => this.siec.stop(), 700); }
 }
 
 export class Gosc {

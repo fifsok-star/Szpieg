@@ -113,3 +113,7 @@ html,body{overflow:hidden}.pod{min-width:0}.kto{position:relative;z-index:6}
 .klawiatura #app{height:var(--okno-h);transform:translateY(var(--okno-y));padding-bottom:12px}
 .klawiatura .pod>*,.klawiatura .linki{display:none}.klawiatura .logo{font-size:54px}
 .klawiatura .tlo{top:var(--okno-y);bottom:auto;height:var(--okno-h)}.klawiatura .arkusz{max-height:100%;padding-bottom:16px}
+.odlicz{display:flex;align-items:center;justify-content:center;gap:16px;flex:none;min-height:64px;font-weight:600;font-size:19px}.odlicz b{font:400 58px/1 Shrikhand;color:var(--musztarda);min-width:48px;text-align:center}.odlicz .puls{animation:puls .35s ease-out}@keyframes puls{from{transform:scale(1.6)}}
+.czekaj{min-height:58px;display:grid;place-content:center;flex:none}
+.wiersz .tak{width:22px;height:22px;flex:none;margin-left:-6px;border-radius:50%;background:var(--mieta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23062A33' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 10.5l3 3 6-7'/%3E%3C/svg%3E") center/cover}
+.spokoj .alarm{animation:none}
