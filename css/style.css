@@ -68,8 +68,7 @@ h2{font-size:clamp(28px,8.4vw,38px)}
 .gracze{display:flex;justify-content:center;gap:6px;flex:none}
 .gracze .osoba{flex:0 1 54px;font-size:12px;gap:3px}.gracze .kolo{width:42px;height:42px;transition:transform .25s}.gracze .kolo img{width:31px;height:31px}
 .gracze .teraz .kolo{transform:scale(1.18);box-shadow:0 0 0 4px var(--musztarda)}
-.gracze .zrob .kolo::after,.gracze .spal .kolo::after{content:"";position:absolute;right:-4px;bottom:-3px;width:19px;height:19px;border-radius:50%;background:var(--mieta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23062A33' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 10.5l3 3 6-7'/%3E%3C/svg%3E") center/cover}
-.gracze .spal .kolo::after{background:var(--malina) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' stroke='white' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 6l8 8M14 6l-8 8'/%3E%3C/svg%3E") center/cover}
+.gracze .zrob .kolo::after{content:"";position:absolute;right:-4px;bottom:-3px;width:19px;height:19px;border-radius:50%;background:var(--mieta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23062A33' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 10.5l3 3 6-7'/%3E%3C/svg%3E") center/cover}
 .pkt{font-weight:700;font-size:13px;color:var(--musztarda);font-variant-numeric:tabular-nums}
 .dymek{background:var(--papier);color:var(--tusz);border-radius:26px;padding:18px 20px 20px;position:relative;flex:none;text-align:center;animation:wpad .32s cubic-bezier(.2,1.3,.4,1)}
 .dymek .tytul{font-size:34px;color:#0B5361}.dymek p{font-size:clamp(20px,5.7vw,24px);font-weight:600;line-height:1.28;margin-top:6px;text-wrap:balance}

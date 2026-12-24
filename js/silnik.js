@@ -88,7 +88,7 @@ export class Silnik {
     }
     szpiedzy.forEach(id => this.g(id).bylSzpiegiem++);
     s.r = { kat, haslo: haslo.id, szpiedzy, ilu: szpiedzy.length, jawni: [], zm: {}, wpadka: null, gotowi: [], kolej: [], idx: 0, kolejka: 0, pyt: null, nrPyt: 0,
-      pas: [], spalone: [], kto: null, pudlo: null, lista: null, wynik: null, info };
+      pas: [], kto: null, lista: null, wynik: null, info };
     s.faza = 'karty';
   }
 
@@ -96,7 +96,7 @@ export class Silnik {
     const s = this.s, r = s.r, ost = r.kolej[r.kolej.length - 1];
     let k = tasuj(this.czynni().map(p => p.id));
     if (k[0] === ost && k.length > 1) k.push(k.shift()); // nikt nie odpowiada dwa razy pod rząd
-    r.kolej = k; r.idx = 0; r.kolejka++; r.pas = []; r.pudlo = null; r.wpadka = null; r.info = null;
+    r.kolej = k; r.idx = 0; r.kolejka++; r.pas = []; r.wpadka = null; r.info = null;
     s.faza = 'pytania';
     this.pytanie();
   }
@@ -116,9 +116,7 @@ export class Silnik {
     if (s.faza === 'karty') {
       if (s.gracze.every(p => r.gotowi.includes(p.id))) this.kolejka();
     } else if (s.faza === 'decyzja') {
-      const agenci = s.gracze.filter(p => !r.szpiedzy.includes(p.id));
-      if (agenci.every(p => r.spalone.includes(p.id))) return this.wynik('uciekl', null);
-      if (this.czynni().every(p => r.pas.includes(p.id) || r.spalone.includes(p.id))) this.kolejka();
+      if (this.czynni().every(p => r.pas.includes(p.id))) this.kolejka();
     }
   }
 
@@ -133,11 +131,10 @@ export class Silnik {
     r.wpadka = { typ, kto, szpieg, strzal }; s.faza = 'decyzja'; this.sprawdz();
   }
 
-  wynik(typ, kto, strzal = null, szpieg = null) {
+  wynik(typ, kto, strzal = null, cel = null) {
     const s = this.s, r = s.r;
     if (typ === 'zgadl') this.punkty(kto, 2);
-    if (typ === 'uciekl') this.ukryci().forEach(id => this.punkty(id, 1));
-    r.wynik = { typ, kto, strzal, szpieg, zm: r.zm };
+    r.wynik = { typ, kto, strzal, cel, zm: r.zm };
     s.faza = 'wynik';
   }
 
@@ -162,8 +159,8 @@ export class Silnik {
         this.pytanie(); return true;
       case 'pas': if (F !== 'decyzja' || a.k !== r.kolejka || r.pas.includes(id) || r.jawni.includes(id)) return false; r.pas.push(id); r.info = null; this.sprawdz(); return true;
       case 'wiem':
-        if (F !== 'decyzja' || r.spalone.includes(id) || r.jawni.includes(id)) return false;
-        r.kto = id; r.pudlo = null; r.wpadka = null; r.info = null;
+        if (F !== 'decyzja' || r.jawni.includes(id)) return false;
+        r.kto = id; r.wpadka = null; r.info = null;
         if (r.szpiedzy.includes(id)) {
           const h = this.haslo(), inne = tasuj(HASLA[r.kat].filter(x => x.id !== h.id));
           const bliskie = inne.filter(x => x.grupa === h.grupa).slice(0, 9);
@@ -177,7 +174,10 @@ export class Silnik {
         const cel = this.g(a.cel);
         if (F !== 'wskazuje' || r.kto !== id || !cel || cel.id === id || r.jawni.includes(cel.id)) return false;
         if (r.szpiedzy.includes(cel.id)) this.wpadka('zlapany', id, cel.id);
-        else { r.spalone.push(id); r.pudlo = { kto: id, cel: cel.id }; r.kto = null; s.faza = 'decyzja'; this.sprawdz(); }
+        else { // pudło kończy rundę: szpieg górą
+          this.punkty(id, -1); this.ukryci().forEach(x => this.punkty(x, 1));
+          this.wynik('pudlo', id, null, cel.id);
+        }
         return true;
       }
       case 'haslo':
@@ -205,7 +205,7 @@ export class Silnik {
     if (!r || !p) return v;
     const szp = r.szpiedzy.includes(id), pok = h => { const { nazwa, img } = HASLA[r.kat].find(x => x.id === h); return { id: h, nazwa, img }; };
     v.r = { klucz: s.runda + ':' + r.haslo.length + ':' + s.uzyteHasla.length, kat: r.kat, info: r.info, gotowi: r.gotowi, kolej: r.kolej, idx: r.idx, kolejka: r.kolejka,
-      pyt: r.pyt, nrPyt: r.nrPyt, pas: r.pas, spalone: r.spalone, kto: r.kto, pudlo: r.pudlo, ilu: r.ilu || 1, jawni: r.jawni,
+      pyt: r.pyt, nrPyt: r.nrPyt, pas: r.pas, kto: r.kto, ilu: r.ilu || 1, jawni: r.jawni,
       wpadka: r.wpadka && { ...r.wpadka, strzal: r.wpadka.strzal && pok(r.wpadka.strzal) } };
     if (s.faza !== 'koniec') v.r.karta = szp ? { szpieg: true } : pok(r.haslo);
     if (s.faza === 'zgaduje' && r.kto === id) v.r.lista = r.lista.map(pok);

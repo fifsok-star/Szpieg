@@ -100,18 +100,17 @@ const E = {
       : `<p class="srodek">Odpowiada tylko <b>${esc(kto.nick)}</b>. Słuchaj uważnie.</p>${host() ? `<button class="link" data-a="odp">Przejdź do następnej osoby</button>` : ''}`}`;
   },
   decyzja: () => {
-    const r = w.r, pas = r.pas.includes(w.ja), sp = r.spalone.includes(w.ja), szp = r.karta.szpieg, jaw = r.jawni.includes(w.ja), x = r.wpadka;
-    const pud = x ? `<div class="ogl alarm"><h2>${esc(G(x.szpieg).nick)} to szpieg!</h2><p>${x.typ === 'zlapany' ? `<b>${esc(G(x.kto).nick)}</b> trafia.` : `Strzał: <b>${esc(x.strzal.nazwa)}</b>. To nie to.`} Drugi szpieg wciąż się ukrywa.</p></div>` : r.pudlo ? `<div class="ogl alarm"><h2>Pudło!</h2><p><b>${esc(G(r.pudlo.kto).nick)}</b> wskazuje: <b>${esc(G(r.pudlo.cel).nick)}</b>. To nie szpieg, gramy dalej.</p></div>` : `<div class="ogl"><h2>Wszyscy odpowiedzieli</h2><p>Czy ktoś już wie?</p></div>`;
-    const czek = w.gracze.filter(p => !r.pas.includes(p.id) && !r.spalone.includes(p.id) && !r.jawni.includes(p.id));
-    return `${gora(rundaT() + `, kolejka ${r.kolejka}`)}${ludzie(p => r.jawni.includes(p.id) ? 'jawny' : r.spalone.includes(p.id) ? 'spal' : r.pas.includes(p.id) ? 'zrob' : '')}
+    const r = w.r, pas = r.pas.includes(w.ja), szp = r.karta.szpieg, jaw = r.jawni.includes(w.ja), x = r.wpadka;
+    const pud = x ? `<div class="ogl alarm"><h2>${esc(G(x.szpieg).nick)} to szpieg!</h2><p>${x.typ === 'zlapany' ? `<b>${esc(G(x.kto).nick)}</b> trafia.` : `Strzał: <b>${esc(x.strzal.nazwa)}</b>. To nie to.`} Drugi szpieg wciąż się ukrywa.</p></div>` : `<div class="ogl"><h2>Wszyscy odpowiedzieli</h2><p>Czy ktoś już wie?</p></div>`;
+    const czek = w.gracze.filter(p => !r.pas.includes(p.id) && !r.jawni.includes(p.id));
+    return `${gora(rundaT() + `, kolejka ${r.kolejka}`)}${ludzie(p => r.jawni.includes(p.id) ? 'jawny' : r.pas.includes(p.id) ? 'zrob' : '')}
     ${r.info ? `<div class="blad">${esc(r.info)}</div>` : ''}${pud}${KARTA}
-    ${jaw ? `<p class="srodek">Wszyscy już wiedzą, że to Ty. Czekamy: ${imiona(czek)}</p>` : sp ? `<p class="srodek">Twój strzał w tej rundzie już był. Czekamy: ${imiona(czek)}</p>`
-      : `<button class="btn" data-a="wiem">${szp ? `Wiem, co to za ${r.kat}` : 'Ja wiem, kto jest szpiegiem'}</button>
+    ${jaw ? `<p class="srodek">Wszyscy już wiedzą, że to Ty. Czekamy: ${imiona(czek)}</p>` : `<button class="btn" data-a="wiem">${szp ? `Wiem, co to za ${r.kat}` : 'Ja wiem, kto jest szpiegiem'}</button>
       ${pas ? `<p class="srodek" style="min-height:58px">Czekamy: ${imiona(czek)}</p>` : '<button class="btn jasny" data-a="pas">Jeszcze nie wiem, grajmy dalej</button>'}`}`;
   },
   wskazuje: () => {
     const k = G(w.r.kto), m = k.id === w.ja;
-    return m ? `${gora(rundaT())}<div class="ogl"><h2>Kto jest szpiegiem?</h2><p>Po pudle nie strzelasz już w tej rundzie.</p></div>
+    return m ? `${gora(rundaT())}<div class="ogl"><h2>Kto jest szpiegiem?</h2><p>Trafisz: +1. Pudło: −1 dla Ciebie, +1 dla szpiega i koniec rundy.</p></div>
       <div class="listaosob rosnij przewin">${w.gracze.filter(p => p.id !== w.ja && !w.r.jawni.includes(p.id)).map(p => `<button data-a="wyb" data-w="${p.id}" class="${wybor == p.id ? 'wyb' : ''}">${im(p.av)}${esc(p.nick)}</button>`).join('')}</div>
       <button class="btn" data-a="wskaz" ${wybor ? '' : 'disabled'}>${wybor ? `Szpieg to ${esc(G(+wybor).nick)}` : 'Wybierz osobę'}</button><button class="link" data-a="cofnij">Jednak nie wiem</button>`
       : `${gora(rundaT())}<div class="rosnij"></div><div class="ogl alarm">${im(k.av, 'av')}<h2>${esc(k.nick)} wie, kto jest szpiegiem!</h2><p>Zaraz padnie imię. Zachowaj kamienną twarz.</p></div>${KARTA}`;
@@ -124,9 +123,9 @@ const E = {
       : `${gora(rundaT())}<div class="rosnij"></div><div class="ogl alarm">${im(k.av, 'av')}<h2>${esc(k.nick)} to szpieg!</h2><p>I twierdzi, że wie, co to za ${co}. Nic nie podpowiadajcie.</p></div>${KARTA}`;
   },
   wynik: () => {
-    const x = w.r.wynik, S = x.szpiedzy.map(G), s = G(x.szpieg ?? x.szpiedzy[0]), k = G(x.kto), dw = w.r.ilu === 2, uc = x.szpiedzy.filter(i => !w.r.jawni.includes(i));
-    const [t, o] = { zlapany: [dw ? 'Szpiedzy złapani!' : 'Szpieg złapany!', `${esc(k.nick)} trafia w dziesiątkę.`], zgadl: ['Szpieg wygrywa!', `${esc(s.nick)} odgaduje hasło.`],
-      niezgadl: [dw ? 'Obaj szpiedzy wpadli!' : 'Szpieg wpadł!', `Strzał: ${esc(x.strzal?.nazwa || '')}. Nie tym razem.`], uciekl: [uc.length > 1 ? 'Szpiedzy uciekli!' : 'Szpieg uciekł!', `${uc.map(i => esc(G(i).nick)).join(' i ')}: wszystkie strzały chybione.`], pominieta: ['Runda przerwana', 'Nikt nie dostaje punktów.'] }[x.typ];
+    const x = w.r.wynik, S = x.szpiedzy.map(G), k = G(x.kto), dw = w.r.ilu === 2;
+    const [t, o] = { zlapany: [dw ? 'Szpiedzy złapani!' : 'Szpieg złapany!', `${esc(k.nick)} trafia w dziesiątkę.`], zgadl: ['Szpieg wygrywa!', `${esc(k.nick)} odgaduje hasło.`],
+      niezgadl: [dw ? 'Obaj szpiedzy wpadli!' : 'Szpieg wpadł!', `Strzał: ${esc(x.strzal?.nazwa || '')}. Nie tym razem.`], pudlo: [`${S.length > 1 ? 'Szpiedzy to' : 'Szpieg to'} ${S.map(p => esc(p.nick)).join(' i ')}!`, `<b>${esc(k.nick)}</b> wskazuje: <b>${esc(G(x.cel).nick)}</b>. Pudło!`], pominieta: ['Runda przerwana', 'Nikt nie dostaje punktów.'] }[x.typ];
     const L = [...w.gracze].sort((a, b) => b.pkt - a.pkt), ost = w.runda >= w.rund;
     return `${gora(rundaT())}<div class="ogl alarm"><h2>${t}</h2><p>${o}</p></div>
     <div class="odkryte"><div><small>${S.length > 1 ? 'Szpiedzy' : 'Szpieg'}</small><span class="dwoje">${S.map(p => im(p.av)).join('')}</span>${S.map(p => esc(p.nick)).join(' i ')}</div><div><small>${w.r.kat === 'miejsce' ? 'Miejsce' : 'Rzecz'}</small>${im(x.haslo.img[0])}${esc(x.haslo.nazwa)}</div></div>
@@ -173,7 +172,7 @@ function naWidok(v) {
     if (poprz) {
       if (v.faza === 'wskazuje' || v.faza === 'zgaduje') { D.graj('alarm'); D.wibruj([90, 60, 90, 60, 200]); }
       else if (v.faza === 'karty') D.graj('karta');
-      else if (v.faza === 'decyzja') D.graj(v.r.pudlo ? 'nie' : 'krok');
+      else if (v.faza === 'decyzja') D.graj('krok');
       else if (v.faza === 'wynik') { const z = v.r.wynik.zm[v.ja] || 0; D.graj(z < 0 ? 'nie' : 'tak'); if (z > 0) konfetti(); }
       else if (v.faza === 'koniec') { D.graj('tak'); konfetti(); }
     }
@@ -226,7 +225,7 @@ const zamknij = () => $('.tlo')?.remove();
 let pasT;
 function pasek(t) { clearTimeout(pasT); $('.pasek')?.remove(); if (t) { const p = document.createElement('div'); p.className = 'pasek'; p.setAttribute('role', 'status'); p.textContent = t; document.body.append(p); } }
 function toast(t) { pasek(t); pasT = setTimeout(stanSieci, 2600); }
-const ZASADY = `<h2>Jak grać</h2><ol><li>Każdy zagląda do swojej karty. Wszyscy widzą to samo miejsce lub tę samą rzecz. Szpieg widzi tylko, że jest szpiegiem.</li><li>Gra losuje pytania. Widzą je wszyscy, ale odpowiada na głos tylko wskazana osoba. Odpowiadaj prawdziwie, ale nie zdradzaj za dużo.</li><li>Gdy każdy odpowie na jedno pytanie, można wskazać szpiega albo odgadnąć hasło. Jeśli nikt nie wie, rusza kolejna kolejka.</li><li>Host ustawia liczbę rund i szpiegów. Dwóch szpiegów można wybrać od 5 osób.</li></ol><h2 style="font-size:24px">Punkty</h2><ul><li>Trafnie wskazany szpieg: +1 dla Ciebie, −1 dla szpiega.</li><li>Pudło: bez kary, ale w tej rundzie już nie strzelasz.</li><li>Szpieg odgaduje hasło: +2. Nie trafia: −1.</li><li>Wszyscy spudłowali: szpieg ucieka i dostaje +1.</li><li>Dwóch szpiegów: nie wiedzą o sobie. Gdy jeden wpadnie, runda trwa, aż wpadnie drugi albo odgadnie hasło.</li></ul>`;
+const ZASADY = `<h2>Jak grać</h2><ol><li>Każdy zagląda do swojej karty. Wszyscy widzą to samo miejsce lub tę samą rzecz. Szpieg widzi tylko, że jest szpiegiem.</li><li>Gra losuje pytania. Widzą je wszyscy, ale odpowiada na głos tylko wskazana osoba. Odpowiadaj prawdziwie, ale nie zdradzaj za dużo.</li><li>Gdy każdy odpowie na jedno pytanie, można wskazać szpiega albo odgadnąć hasło. Jeśli nikt nie wie, rusza kolejna kolejka.</li><li>Host ustawia liczbę rund i szpiegów. Dwóch szpiegów można wybrać od 5 osób.</li></ol><h2 style="font-size:24px">Punkty</h2><ul><li>Trafnie wskazany szpieg: +1 dla Ciebie, −1 dla szpiega.</li><li>Pudło: −1 dla Ciebie, +1 dla szpiega. Runda się kończy i wszyscy widzą, kto był szpiegiem.</li><li>Szpieg odgaduje hasło: +2. Nie trafia: −1.</li><li>Dwóch szpiegów: nie wiedzą o sobie. Gdy jeden wpadnie, runda trwa, aż wpadnie drugi albo odgadnie hasło. Pudło też kończy rundę, a +1 dostaje każdy nieodkryty szpieg.</li></ul>`;
 function menu() {
   const H = host(), gra = !['lobby', 'koniec', 'wynik'].includes(w.faza);
   arkusz(`<h2>Pokój ${esc(w.kod)}</h2>
