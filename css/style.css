@@ -118,3 +118,7 @@ html,body{overflow:hidden}.pod{min-width:0}.kto{position:relative;z-index:6}
 .wiersz .tak{width:22px;height:22px;flex:none;margin-left:-6px;border-radius:50%;background:var(--mieta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23062A33' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 10.5l3 3 6-7'/%3E%3C/svg%3E") center/cover}
 .spokoj .alarm{animation:none}
 .film{display:block;height:min(68dvh,150vw);aspect-ratio:9/16;max-width:100%;margin:auto;border-radius:18px;background:#04181d}
+.rzad{display:flex;justify-content:center}.rzad img{width:66px;height:66px}.rzad img+img{margin-left:-14px}
+.gracze .wie .kolo{box-shadow:0 0 0 3px var(--musztarda)}.gracze .wie .kolo::after{content:"!";position:absolute;right:-4px;bottom:-3px;width:19px;height:19px;border-radius:50%;background:var(--musztarda);color:var(--tusz);display:grid;place-items:center;font:800 14px/1 Rubik}.gracze.tlum .wie .kolo::after{font-size:11px}
+.imie{min-width:0}.imie small{display:block;font-size:13.5px;font-weight:500;color:var(--mgla)}
+@media (max-height:640px){.rzad img{width:46px;height:46px}}

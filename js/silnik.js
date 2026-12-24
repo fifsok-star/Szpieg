@@ -16,6 +16,7 @@ export class Silnik {
     this.s = stan; stan.ileRund ??= 0; stan.szpiegow ??= 1;
     const r = stan.r; // gra zapisana w starszej wersji
     if (r && !r.szpiedzy) { r.szpiedzy = [r.szpieg]; r.jawni = []; r.zm = r.wynik?.zm || {}; r.wpadka = null; }
+    if (r && !r.wiedza) { r.wiedza = []; r.glosy = {}; if (stan.faza === 'wskazuje') { stan.faza = 'decyzja'; r.kto = null; } }
   }
   czynni() { return this.s.gracze.filter(p => !this.s.r.jawni.includes(p.id)); }
   ukryci() { return this.s.r.szpiedzy.filter(id => !this.s.r.jawni.includes(id)); }
@@ -57,7 +58,9 @@ export class Silnik {
       if (i >= 0 && i < r.idx) r.idx--;
       else if (i === r.idx) this.pytanie();
     }
-    if (r.kto === id) { r.kto = null; if (s.faza === 'wskazuje' || s.faza === 'zgaduje') s.faza = 'decyzja'; }
+    if (r.kto === id) { r.kto = null; if (s.faza === 'zgaduje') s.faza = 'decyzja'; }
+    r.pas = r.pas.filter(x => x !== id); r.wiedza = r.wiedza.filter(x => x !== id); delete r.glosy[id];
+    for (const k in r.glosy) if (r.glosy[k] === id) delete r.glosy[k]; // ten głos trzeba oddać od nowa
     this.sprawdz();
     return true;
   }
@@ -89,7 +92,7 @@ export class Silnik {
     }
     szpiedzy.forEach(id => this.g(id).bylSzpiegiem++);
     s.r = { kat, haslo: haslo.id, szpiedzy, ilu: szpiedzy.length, jawni: [], zm: {}, wpadka: null, gotowi: [], kolej: [], idx: 0, kolejka: 0, pyt: null, nrPyt: 0,
-      pas: [], kto: null, lista: null, wynik: null, info };
+      pas: [], wiedza: [], glosy: {}, kto: null, lista: null, wynik: null, info };
     s.faza = 'karty';
   }
 
@@ -97,7 +100,7 @@ export class Silnik {
     const s = this.s, r = s.r, ost = r.kolej[r.kolej.length - 1];
     let k = tasuj(this.czynni().map(p => p.id));
     if (k[0] === ost && k.length > 1) k.push(k.shift()); // nikt nie odpowiada dwa razy pod rząd
-    r.kolej = k; r.idx = 0; r.kolejka++; r.pas = []; r.wpadka = null; r.info = null;
+    r.kolej = k; r.idx = 0; r.kolejka++; r.pas = []; r.wiedza = []; r.glosy = {}; r.wpadka = null; r.info = null;
     s.faza = 'pytania';
     this.pytanie();
   }
@@ -130,25 +133,47 @@ export class Silnik {
     if (s.faza === 'karty') {
       if (s.gracze.every(p => r.gotowi.includes(p.id))) this.kolejka();
     } else if (s.faza === 'decyzja') {
-      if (this.czynni().every(p => r.pas.includes(p.id))) this.kolejka();
+      // rusza, gdy zdecydują się wszyscy obecni; szpieg do tej chwili może jeszcze zgadywać
+      const obecni = this.czynni().filter(p => p.on);
+      if (!obecni.every(p => r.pas.includes(p.id) || r.wiedza.includes(p.id))) return;
+      if (!obecni.some(p => r.wiedza.includes(p.id))) return this.kolejka();
+      r.glosy = {}; r.wpadka = null; r.info = null; s.faza = 'glosowanie';
+    } else if (s.faza === 'glosowanie') {
+      const czekamy = r.wiedza.filter(id => this.g(id)?.on && !r.glosy[id]);
+      if (czekamy.length) return;
+      if (Object.keys(r.glosy).length) this.rozstrzygnij(); else this.kolejka();
     }
+  }
+
+  // Wszystkie głosy naraz: trafienie +1, pudło -1. Każde pudło kończy rundę.
+  rozstrzygnij() {
+    const s = this.s, r = s.r;
+    const glosy = Object.entries(r.glosy).map(([k, cel]) => ({ kto: +k, cel, ok: r.szpiedzy.includes(cel) }));
+    glosy.forEach(g => this.punkty(g.kto, g.ok ? 1 : -1));
+    const zlapani = [...new Set(glosy.filter(g => g.ok).map(g => g.cel))];
+    zlapani.forEach(id => { this.punkty(id, -1); r.jawni.push(id); });
+    const pudla = glosy.some(g => !g.ok), ukryci = this.ukryci();
+    if (pudla) ukryci.forEach(id => this.punkty(id, 1));
+    if (pudla || !ukryci.length) return this.wynik(zlapani.length ? 'zlapany' : 'pudlo', null, null, null, glosy);
+    r.wpadka = { typ: 'zlapany', szpieg: zlapani[0], trafili: glosy.map(g => g.kto), strzal: null };
+    r.pas = []; r.wiedza = []; r.glosy = {}; s.faza = 'decyzja';
   }
 
   punkty(id, n) { const z = this.s.r.zm; this.g(id).pkt += n; z[id] = (z[id] || 0) + n; }
 
-  // Szpieg wpadł (wskazany albo źle zgadł). Jeśli drugi jest wciąż ukryty, runda trwa.
+  // Szpieg źle zgadł. Jeśli drugi jest wciąż ukryty, runda trwa.
   wpadka(typ, kto, szpieg, strzal = null) {
     const s = this.s, r = s.r;
-    this.punkty(szpieg, -1); if (typ === 'zlapany') this.punkty(kto, 1);
+    this.punkty(szpieg, -1);
     r.jawni.push(szpieg); r.kto = null;
     if (!this.ukryci().length) return this.wynik(typ, kto, strzal, szpieg);
     r.wpadka = { typ, kto, szpieg, strzal }; s.faza = 'decyzja'; this.sprawdz();
   }
 
-  wynik(typ, kto, strzal = null, cel = null) {
+  wynik(typ, kto, strzal = null, cel = null, glosy = []) {
     const s = this.s, r = s.r;
     if (typ === 'zgadl') this.punkty(kto, 2);
-    r.wynik = { typ, kto, strzal, cel, zm: r.zm };
+    r.wynik = { typ, kto, strzal, cel, glosy, zm: r.zm };
     r.dalej = []; r.odlicz = false;
     s.faza = 'wynik';
   }
@@ -172,28 +197,29 @@ export class Silnik {
         r.idx++; this.pytanie(); return true;
       case 'inne': if (F !== 'pytania' || a.nr !== r.nrPyt || !(p.host || r.kolej[r.idx] === id)) return false;
         this.pytanie(); return true;
-      case 'pas': if (F !== 'decyzja' || a.k !== r.kolejka || r.pas.includes(id) || r.jawni.includes(id)) return false; r.pas.push(id); r.info = null; this.sprawdz(); return true;
+      case 'pas': if (F !== 'decyzja' || a.k !== r.kolejka || r.pas.includes(id) || r.jawni.includes(id)) return false;
+        r.wiedza = r.wiedza.filter(x => x !== id); r.pas.push(id); r.info = null; this.sprawdz(); return true;
       case 'wiem':
         if (F !== 'decyzja' || r.jawni.includes(id)) return false;
-        r.kto = id; r.wpadka = null; r.info = null;
         if (r.szpiedzy.includes(id)) {
+          r.kto = id; r.wpadka = null; r.info = null;
           const h = this.haslo(), inne = tasuj(HASLA[r.kat].filter(x => x.id !== h.id));
           const bliskie = inne.filter(x => x.grupa === h.grupa).slice(0, 9);
           const reszta = inne.filter(x => !bliskie.includes(x)).slice(0, LISTA - 1 - bliskie.length);
           r.lista = [h, ...bliskie, ...reszta].sort((x, y) => x.nazwa.localeCompare(y.nazwa, 'pl')).map(x => x.id);
           s.faza = 'zgaduje';
-        } else s.faza = 'wskazuje';
-        return true;
-      case 'cofnij': if (F !== 'wskazuje' || !(r.kto === id || p.host)) return false; r.kto = null; s.faza = 'decyzja'; return true;
-      case 'wskaz': {
-        const cel = this.g(a.cel);
-        if (F !== 'wskazuje' || r.kto !== id || !cel || cel.id === id || r.jawni.includes(cel.id)) return false;
-        if (r.szpiedzy.includes(cel.id)) this.wpadka('zlapany', id, cel.id);
-        else { // pudło kończy rundę: szpieg górą
-          this.punkty(id, -1); this.ukryci().forEach(x => this.punkty(x, 1));
-          this.wynik('pudlo', id, null, cel.id);
+        } else {
+          if (r.wiedza.includes(id)) return false;
+          r.pas = r.pas.filter(x => x !== id); r.wiedza.push(id); r.info = null; this.sprawdz();
         }
         return true;
+      case 'cofnij': // rezygnacja z głosu
+        if (F !== 'glosowanie' || !r.wiedza.includes(id) || r.glosy[id]) return false;
+        r.wiedza = r.wiedza.filter(x => x !== id); this.sprawdz(); return true;
+      case 'wskaz': {
+        const cel = this.g(a.cel);
+        if (F !== 'glosowanie' || !r.wiedza.includes(id) || r.glosy[id] || !cel || cel.id === id || r.jawni.includes(cel.id)) return false;
+        r.glosy[id] = cel.id; this.sprawdz(); return true;
       }
       case 'haslo':
         if (F !== 'zgaduje' || id !== r.kto || !r.lista.includes(a.h)) return false;
@@ -223,7 +249,7 @@ export class Silnik {
     if (!r || !p) return v;
     const szp = r.szpiedzy.includes(id), pok = h => { const { nazwa, img } = HASLA[r.kat].find(x => x.id === h); return { id: h, nazwa, img }; };
     v.r = { klucz: s.runda + ':' + r.haslo.length + ':' + s.uzyteHasla.length, kat: r.kat, info: r.info, gotowi: r.gotowi, kolej: r.kolej, idx: r.idx, kolejka: r.kolejka,
-      pyt: r.pyt, nrPyt: r.nrPyt, pas: r.pas, kto: r.kto, ilu: r.ilu || 1, jawni: r.jawni,
+      pyt: r.pyt, nrPyt: r.nrPyt, pas: r.pas, wiedza: r.wiedza, oddali: Object.keys(r.glosy).map(Number), kto: r.kto, ilu: r.ilu || 1, jawni: r.jawni,
       wpadka: r.wpadka && { ...r.wpadka, strzal: r.wpadka.strzal && pok(r.wpadka.strzal) } };
     if (s.faza !== 'koniec') v.r.karta = szp ? { szpieg: true } : pok(r.haslo);
     if (s.faza === 'zgaduje' && r.kto === id) v.r.lista = r.lista.map(pok);

@@ -51,7 +51,7 @@ export class Host {
   obecnosc() {
     let zm = false;
     for (const p of this.gra.s.gracze) if (!p.host && p.on && Date.now() - (this.widziany[p.id] || 0) > 14000) { p.on = false; zm = true; }
-    if (zm && this.gra.s.faza === 'wynik') this.gra.sprawdz();
+    if (zm && ['wynik', 'decyzja', 'glosowanie'].includes(this.gra.s.faza)) this.gra.sprawdz();
     if (zm) this.zmiana();
   }
   ja() { return this.gra.s.gracze.find(p => p.host); }
