@@ -43,7 +43,7 @@ export class Host {
     this.widziany[p.id] = Date.now();
     if (m.t === 'akcja' && m.n > p.n) {
       p.n = m.n;
-      if (['tryb', 'start', 'dalej', 'pomin', 'wyrzuc', 'lobby'].includes(m.a?.typ)) return;
+      if (['tryb', 'rundy', 'szpiegow', 'start', 'dalej', 'pomin', 'wyrzuc', 'lobby'].includes(m.a?.typ)) return;
       if (this.gra.akcja(p.id, m.a)) zm = true;
     }
     if (zm) this.zmiana(); else this.wyslijDo(p);
@@ -64,7 +64,7 @@ export class Host {
     try {
       const j = JSON.stringify({ czas: Date.now(), stan: s });
       sessionStorage.setItem('szpieg-host', j); localStorage.setItem('szpieg-host', j);
-      localStorage.setItem(HISTORIA, JSON.stringify({ uzyteHasla: s.uzyteHasla, uzytePyt: s.uzytePyt }));
+      localStorage.setItem(HISTORIA, JSON.stringify({ uzyteHasla: s.uzyteHasla, uzytePyt: s.uzytePyt, tryb: s.tryb, ileRund: s.ileRund, szpiegow: s.szpiegow }));
     } catch {}
     s.gracze.forEach(p => this.wyslijDo(p));
     this.naWidok(this.gra.widok(this.ja().id));
