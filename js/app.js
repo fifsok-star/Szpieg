@@ -27,7 +27,7 @@ const awers = (nad, nazwa, img) => `<small>${nad}</small><b style="--fs:${rozmia
 let kluczKarty = null;
 function wstawKarte() {
   const m = $('.pod', app); if (!m) return;
-  if (karta.el.parentNode !== m) m.append(karta.el);
+  if (karta.el.parentNode !== m) { m.append(karta.el); miernik.disconnect(); miernik.observe(m); }
   const r = m.getBoundingClientRect(), h = Math.max(120, Math.min(r.height - 6, (r.width * .86) / .75, 440));
   if (Math.abs(h - (karta.h || 0)) > 1) karta.rozmiar(h * .75, h);
   if (!w) { kluczKarty = null; karta.zajrzal = false; karta.tresc(awers('Karta uchylona!', 'Tak zajrzysz', ['🤫'])); return; }
@@ -37,6 +37,17 @@ function wstawKarte() {
   karta.tresc(c.szpieg ? awers(`Reszta widzi ${rz}`, 'Szpieg', ['🕵️']) : awers(w.r.kat === 'miejsce' ? 'Miejsce' : 'Rzecz', c.nazwa, c.img));
 }
 addEventListener('resize', () => { if (!karta.trzymana) wstawKarte(); });
+// karta zawsze dopasowana do wolnego miejsca, także gdy układ zmieni się bez zdarzenia resize (iPhone)
+const miernik = new ResizeObserver(() => { if (!karta.trzymana) wstawKarte(); });
+// klawiatura: układ mieści się nad nią, zamiast przesuwać całą stronę
+const okno = window.visualViewport;
+function klawiatura() {
+  const pisze = document.activeElement?.tagName === 'INPUT', k = pisze && innerHeight - okno.height > 120, st = document.documentElement.style;
+  document.documentElement.classList.toggle('klawiatura', k);
+  if (k) { st.setProperty('--okno-h', okno.height + 'px'); st.setProperty('--okno-y', okno.offsetTop + 'px'); }
+}
+if (okno) { okno.addEventListener('resize', klawiatura); okno.addEventListener('scroll', klawiatura); }
+document.addEventListener('focusout', () => setTimeout(() => { if (document.activeElement?.tagName !== 'INPUT') { if (okno) klawiatura(); scrollTo(0, 0); } }, 60));
 
 /* ---------- ekrany ---------- */
 const G = id => w.gracze.find(p => p.id === id) || { nick: 'Ktoś', av: '👻', pkt: 0 };

@@ -110,3 +110,7 @@ h2{font-size:clamp(28px,8.4vw,38px)}
 .arkusz h3{font-size:16px;font-weight:600;margin-bottom:-5px}.tryb button:disabled{opacity:.4}.dwoje{display:flex;justify-content:center}.dwoje img+img{margin-left:-14px}
 .gracze .jawny .kolo{opacity:.55}.gracze .jawny .kolo::after{content:"";position:absolute;right:-6px;bottom:-5px;width:24px;height:24px;background:url(../img/1f575-fe0f.webp) center/contain no-repeat}
 .licznik{flex:none;font-size:16px}.licznik b{color:var(--musztarda)}
+html,body{overflow:hidden}.pod{min-width:0}.kto{position:relative;z-index:6}
+.klawiatura #app{height:var(--okno-h);transform:translateY(var(--okno-y));padding-bottom:12px}
+.klawiatura .pod>*,.klawiatura .linki{display:none}.klawiatura .logo{font-size:54px}
+.klawiatura .tlo{top:var(--okno-y);bottom:auto;height:var(--okno-h)}.klawiatura .arkusz{max-height:100%;padding-bottom:16px}
