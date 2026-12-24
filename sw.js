@@ -6,7 +6,7 @@ self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promi
 self.addEventListener('message', e => { if (Array.isArray(e.data)) e.waitUntil(caches.open(OBR).then(async c => { for (const u of e.data) if (!await c.match(u)) await c.add(u).catch(() => {}); })); });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.includes('/wideo/')) return; // film prosto z sieci
   if (/\/(img|fonty)\//.test(u.pathname)) { // stałe pliki: najpierw pamięć
     e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(o => { if (o.ok) { const k = o.clone(); caches.open(OBR).then(c => c.put(e.request, k)); } return o; })));
   } else { // kod: najpierw sieć, żeby aktualizacje wchodziły od razu

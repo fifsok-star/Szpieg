@@ -233,11 +233,11 @@ async function wyslijLink() {
 
 /* ---------- arkusze ---------- */
 function arkusz(h) { zamknij(); const t = document.createElement('div'); t.className = 'tlo'; t.innerHTML = `<div class="arkusz" role="dialog" aria-modal="true">${h}<button class="link" data-a="zamknij">Zamknij</button></div>`; t.addEventListener('click', e => { if (e.target === t) zamknij(); }); document.body.append(t); }
-const zamknij = () => $('.tlo')?.remove();
+const zamknij = () => { $('.tlo video')?.pause(); $('.tlo')?.remove(); };
 let pasT;
 function pasek(t) { clearTimeout(pasT); $('.pasek')?.remove(); if (t) { const p = document.createElement('div'); p.className = 'pasek'; p.setAttribute('role', 'status'); p.textContent = t; document.body.append(p); } }
 function toast(t) { pasek(t); pasT = setTimeout(stanSieci, 2600); }
-const ZASADY = `<h2>Jak grać</h2><ol><li>Każdy zagląda do swojej karty. Wszyscy widzą to samo miejsce lub tę samą rzecz. Szpieg widzi tylko, że jest szpiegiem.</li><li>Gra losuje pytania. Widzą je wszyscy, ale odpowiada na głos tylko wskazana osoba. Odpowiadaj prawdziwie, ale nie zdradzaj za dużo.</li><li>Gdy każdy odpowie na jedno pytanie, można wskazać szpiega albo odgadnąć hasło. Jeśli nikt nie wie, rusza kolejna kolejka.</li><li>Po rundzie każdy klika „Gotowe”. Gdy klikną wszyscy, po 5 sekundach rusza następna.</li><li>Host ustawia liczbę rund i szpiegów. Dwóch szpiegów można wybrać od 5 osób.</li></ol><h2 style="font-size:24px">Punkty</h2><ul><li>Trafnie wskazany szpieg: +1 dla Ciebie, −1 dla szpiega.</li><li>Pudło: −1 dla Ciebie, +1 dla szpiega. Runda się kończy i wszyscy widzą, kto był szpiegiem.</li><li>Szpieg odgaduje hasło: +2. Nie trafia: −1.</li><li>Dwóch szpiegów: nie wiedzą o sobie. Gdy jeden wpadnie, runda trwa, aż wpadnie drugi albo odgadnie hasło. Pudło też kończy rundę, a +1 dostaje każdy nieodkryty szpieg.</li></ul>`;
+const ZASADY = `<h2>Jak grać</h2><button class="btn jasny" data-a="film"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.500 3.640A1 1 0 0 0 7 4.500z"/></svg>Obejrzyj film (55 s)</button><ol><li>Każdy zagląda do swojej karty. Wszyscy widzą to samo miejsce lub tę samą rzecz. Szpieg widzi tylko, że jest szpiegiem.</li><li>Gra losuje pytania. Widzą je wszyscy, ale odpowiada na głos tylko wskazana osoba. Odpowiadaj prawdziwie, ale nie zdradzaj za dużo.</li><li>Gdy każdy odpowie na jedno pytanie, można wskazać szpiega albo odgadnąć hasło. Jeśli nikt nie wie, rusza kolejna kolejka.</li><li>Po rundzie każdy klika „Gotowe”. Gdy klikną wszyscy, po 5 sekundach rusza następna.</li><li>Host ustawia liczbę rund i szpiegów. Dwóch szpiegów można wybrać od 5 osób.</li></ol><h2 style="font-size:24px">Punkty</h2><ul><li>Trafnie wskazany szpieg: +1 dla Ciebie, −1 dla szpiega.</li><li>Pudło: −1 dla Ciebie, +1 dla szpiega. Runda się kończy i wszyscy widzą, kto był szpiegiem.</li><li>Szpieg odgaduje hasło: +2. Nie trafia: −1.</li><li>Dwóch szpiegów: nie wiedzą o sobie. Gdy jeden wpadnie, runda trwa, aż wpadnie drugi albo odgadnie hasło. Pudło też kończy rundę, a +1 dostaje każdy nieodkryty szpieg.</li></ul>`;
 function menu() {
   const H = host(), gra = !['lobby', 'koniec', 'wynik'].includes(w.faza);
   arkusz(`<h2>Pokój ${esc(w.kod)}</h2>
@@ -298,6 +298,12 @@ const A = {
   wyb: d => { wybor = d.w; rysuj(); },
   wskaz: () => wybor && akcja({ typ: 'wskaz', cel: +wybor }), haslo: () => wybor && akcja({ typ: 'haslo', h: wybor }), cofnij: () => akcja({ typ: 'cofnij' }),
   dalej: () => akcja({ typ: 'dalej', runda: w.runda }), bezczekania: () => akcja({ typ: 'bezczekania' }), lobby: () => { zamknij(); akcja({ typ: 'lobby' }); }, pomin: () => { zamknij(); akcja({ typ: 'pomin' }); },
+  film: () => {
+    arkusz('<video class="film" src="wideo/prezentacja.mp4" poster="wideo/okladka.webp" controls playsinline preload="none" aria-label="Prezentacja gry"></video><button class="link" data-a="zasady">Wróć do zasad</button>');
+    const v = $('.film');
+    v.addEventListener('error', () => { if (v.isConnected) toast('Nie udało się wczytać filmu. Sprawdź internet.'); });
+    v.play().catch(() => {}); // gdy telefon nie pozwoli, zostaje przycisk odtwarzania
+  },
   menu, zasady: () => arkusz(ZASADY), zamknij, dzwiek: () => { D.przelacz(); menu(); },
   usuwanie: () => arkusz(`<h2>Kogo usunąć?</h2><div class="listaosob">${w.gracze.filter(p => !p.host).map(p => `<button data-a="wyrzuc" data-id="${p.id}">${im(p.av)}${esc(p.nick)}</button>`).join('')}</div>`),
   wyrzuc: d => { zamknij(); akcja({ typ: 'wyrzuc', kogo: +d.id }); },

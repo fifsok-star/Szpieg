@@ -117,3 +117,4 @@ html,body{overflow:hidden}.pod{min-width:0}.kto{position:relative;z-index:6}
 .czekaj{min-height:58px;display:grid;place-content:center;flex:none}
 .wiersz .tak{width:22px;height:22px;flex:none;margin-left:-6px;border-radius:50%;background:var(--mieta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23062A33' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 10.5l3 3 6-7'/%3E%3C/svg%3E") center/cover}
 .spokoj .alarm{animation:none}
+.film{display:block;height:min(68dvh,150vw);aspect-ratio:9/16;max-width:100%;margin:auto;border-radius:18px;background:#04181d}
