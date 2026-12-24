@@ -2,7 +2,7 @@
 import { HASLA, AWATARY } from './hasla.js';
 import { PYTANIA } from './pytania.js';
 
-export const MAX = 8, MIN = 3, LISTA = 24;
+export const MAX = 16, MIN = 3, LISTA = 24;
 const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
 const tasuj = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const wsp = s => String(s).trim().toLocaleLowerCase('pl');

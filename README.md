@@ -1,6 +1,6 @@
 # Szpieg
 
-Gra towarzyska na telefony, 3–8 osób. Wszyscy widzą to samo miejsce lub rzecz, a jedna osoba tylko napis „Szpieg”.
+Gra towarzyska na telefony, 3–16 osób. Wszyscy widzą to samo miejsce lub rzecz, a jedna osoba tylko napis „Szpieg”.
 
 **Graj:** https://fifsok-star.github.io/Szpieg/
 

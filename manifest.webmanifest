@@ -1,2 +1,2 @@
-{"name":"Szpieg","short_name":"Szpieg","description":"Gra towarzyska na telefony dla 3–8 osób","lang":"pl","id":"./","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#0B5361","theme_color":"#0B5361","categories":["games"],
+{"name":"Szpieg","short_name":"Szpieg","description":"Gra towarzyska na telefony dla 3–16 osób","lang":"pl","id":"./","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#0B5361","theme_color":"#0B5361","categories":["games"],
 "icons":[{"src":"ikony/ikona-192.png","sizes":"192x192","type":"image/png"},{"src":"ikony/ikona-512.png","sizes":"512x512","type":"image/png"},{"src":"ikony/ikona-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}

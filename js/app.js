@@ -43,7 +43,8 @@ const G = id => w.gracze.find(p => p.id === id) || { nick: 'Ktoś', av: '👻', 
 const host = () => w.gracze.find(p => p.id === w.ja)?.host;
 const gora = t => `<div class="gora"><span>${t}</span><button class="ikona" data-a="menu" aria-label="Menu">${MENU}</button></div>`;
 const rundaT = () => `Runda ${w.runda} z ${w.rund}`;
-const ludzie = (kl, ids) => `<div class="gracze">${(ids || w.gracze.map(p => p.id)).map(G).map(p => `<div class="osoba ${kl(p)} ${p.on === false ? 'off' : ''}"><div class="kolo">${im(p.av)}</div><span>${esc(p.nick)}</span><span class="pkt">${p.pkt} pkt</span></div>`).join('')}</div>`;
+const ludzie = (kl, ids) => `<div class="gracze ${w.gracze.length > 8 ? 'tlum' : ''}">${(ids || w.gracze.map(p => p.id)).map(G).map(p => `<div class="osoba ${kl(p)} ${p.on === false ? 'off' : ''}"><div class="kolo">${im(p.av)}</div><span>${esc(p.nick)}</span><span class="pkt">${p.pkt} pkt</span></div>`).join('')}</div>`;
+const imiona = l => l.length > 4 ? `jeszcze ${l.length} osób` : l.map(p => esc(p.nick)).join(', ');
 const KARTA = '<div class="pod rosnij"></div>';
 
 const E = {
@@ -61,7 +62,7 @@ const E = {
     return `${gora('Kod pokoju')}
     <div class="kodpokoju" aria-label="Kod ${esc(w.kod)}">${[...w.kod].map(l => `<span>${esc(l)}</span>`).join('')}</div>
     <div class="para"><button class="btn jasny" data-a="wyslij">Wyślij link do pokoju</button><button class="btn jasny" data-a="qr" aria-label="Pokaż kod QR">${QRIK}</button></div>
-    <div class="miejsca rosnij">${Array.from({ length: MAX }, (_, i) => w.gracze[i]).map(p => p ? `<div class="osoba ${p.host ? 'host' : ''} ${p.on ? '' : 'off'}"><div class="kolo">${im(p.av)}</div><span>${esc(p.nick)}</span></div>` : '<div class="osoba pusty"><div class="kolo"></div><span>wolne</span></div>').join('')}</div>
+    <div class="miejsca rosnij przewin ${n > 7 ? 'duzo' : ''}">${Array.from({ length: Math.min(MAX, Math.max(8, Math.ceil((n + 1) / 4) * 4)) }, (_, i) => w.gracze[i]).map(p => p ? `<div class="osoba ${p.host ? 'host' : ''} ${p.on ? '' : 'off'}"><div class="kolo">${im(p.av)}</div><span>${esc(p.nick)}</span></div>` : '<div class="osoba pusty"><div class="kolo"></div><span>wolne</span></div>').join('')}</div>
     ${H ? `<div class="tryb">${[['mix', 'Wszystko'], ['miejsce', 'Miejsca'], ['rzecz', 'Rzeczy']].map(([t, o]) => `<button data-a="tryb" data-tryb="${t}" aria-pressed="${w.tryb === t}">${o}</button>`).join('')}</div>
       <button class="btn" data-a="start" ${n < MIN ? 'disabled' : ''}>${n < MIN ? `Brakuje jeszcze ${MIN - n === 1 ? 'jednej osoby' : 'dwóch osób'}` : `Rozdaj karty (${n} ${n < 5 ? 'osoby' : 'osób'})`}</button>`
       : `<p class="srodek">Czekamy, aż <b>${esc(w.gracze.find(p => p.host)?.nick)}</b> rozda karty.</p>`}`;
@@ -72,7 +73,7 @@ const E = {
     ${w.r.info ? `<div class="blad">${esc(w.r.info)}</div>` : ''}
     <div class="ogl"><h2>Zajrzyj do karty</h2><p>Połóż palec na dole karty i przesuń w górę. Uważaj, kto patrzy.</p></div>
     ${KARTA}
-    ${got ? `<p class="srodek" style="min-height:58px">Czekamy: ${brak.map(p => esc(p.nick)).join(', ')}</p>` : `<button class="btn" data-a="gotowy" ${karta.zajrzal && kluczKarty === w.kod + w.r.klucz ? '' : 'disabled'}>${karta.zajrzal && kluczKarty === w.kod + w.r.klucz ? 'Znam swoją kartę' : 'Najpierw zajrzyj'}</button>`}`;
+    ${got ? `<p class="srodek" style="min-height:58px">Czekamy: ${imiona(brak)}</p>` : `<button class="btn" data-a="gotowy" ${karta.zajrzal && kluczKarty === w.kod + w.r.klucz ? '' : 'disabled'}>${karta.zajrzal && kluczKarty === w.kod + w.r.klucz ? 'Znam swoją kartę' : 'Najpierw zajrzyj'}</button>`}`;
   },
   pytania: () => {
     const r = w.r, kto = G(r.kolej[r.idx]), m = kto.id === w.ja;
@@ -88,9 +89,9 @@ const E = {
     const czek = w.gracze.filter(p => !r.pas.includes(p.id) && !r.spalone.includes(p.id));
     return `${gora(rundaT() + `, kolejka ${r.kolejka}`)}${ludzie(p => r.spalone.includes(p.id) ? 'spal' : r.pas.includes(p.id) ? 'zrob' : '')}
     ${pud}${KARTA}
-    ${sp ? `<p class="srodek">Twój strzał w tej rundzie już był. Czekamy: ${czek.map(p => esc(p.nick)).join(', ')}</p>`
+    ${sp ? `<p class="srodek">Twój strzał w tej rundzie już był. Czekamy: ${imiona(czek)}</p>`
       : `<button class="btn" data-a="wiem">${szp ? `Wiem, co to za ${r.kat}` : 'Ja wiem, kto jest szpiegiem'}</button>
-      ${pas ? `<p class="srodek" style="min-height:58px">Czekamy: ${czek.map(p => esc(p.nick)).join(', ')}</p>` : '<button class="btn jasny" data-a="pas">Jeszcze nie wiem, grajmy dalej</button>'}`}`;
+      ${pas ? `<p class="srodek" style="min-height:58px">Czekamy: ${imiona(czek)}</p>` : '<button class="btn jasny" data-a="pas">Jeszcze nie wiem, grajmy dalej</button>'}`}`;
   },
   wskazuje: () => {
     const k = G(w.r.kto), m = k.id === w.ja;
