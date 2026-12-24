@@ -109,3 +109,4 @@ h2{font-size:clamp(28px,8.4vw,38px)}
 .ustaw{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#07424e;border-radius:16px;padding:9px 16px;text-align:left;font-size:15px;line-height:1.3;color:var(--mgla);flex:none}.ustaw b{display:block;color:var(--papier);font-size:16px}.ustaw .zmien{color:var(--musztarda);font-weight:700}
 .arkusz h3{font-size:16px;font-weight:600;margin-bottom:-5px}.tryb button:disabled{opacity:.4}.dwoje{display:flex;justify-content:center}.dwoje img+img{margin-left:-14px}
 .gracze .jawny .kolo{opacity:.55}.gracze .jawny .kolo::after{content:"";position:absolute;right:-6px;bottom:-5px;width:24px;height:24px;background:url(../img/1f575-fe0f.webp) center/contain no-repeat}
+.licznik{flex:none;font-size:16px}.licznik b{color:var(--musztarda)}

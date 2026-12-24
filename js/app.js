@@ -66,6 +66,7 @@ const E = {
     return `${gora('Kod pokoju')}
     <div class="kodpokoju" aria-label="Kod ${esc(w.kod)}">${[...w.kod].map(l => `<span>${esc(l)}</span>`).join('')}</div>
     <div class="para"><button class="btn jasny" data-a="wyslij">Wyślij link do pokoju</button><button class="btn jasny" data-a="qr" aria-label="Pokaż kod QR">${QRIK}</button></div>
+    <p class="srodek licznik"><b>${n} z ${MAX}</b> graczy w pokoju</p>
     <div class="miejsca rosnij przewin ${n > 7 ? 'duzo' : ''}">${Array.from({ length: Math.min(MAX, Math.max(8, Math.ceil((n + 1) / 4) * 4)) }, (_, i) => w.gracze[i]).map(p => p ? `<div class="osoba ${p.host ? 'host' : ''} ${p.on ? '' : 'off'}"><div class="kolo">${im(p.av)}</div><span>${esc(p.nick)}</span></div>` : '<div class="osoba pusty"><div class="kolo"></div><span>wolne</span></div>').join('')}</div>
     ${H ? `<button class="ustaw" data-a="ustawienia"><span><b>Ustawienia gry</b>${opisGry()}</span><span class="zmien">Zmień</span></button>
       <button class="btn" data-a="start" ${n < MIN ? 'disabled' : ''}>${n < MIN ? `Brakuje jeszcze ${MIN - n === 1 ? 'jednej osoby' : 'dwóch osób'}` : `Rozdaj karty (${osob(n)})`}</button>`
