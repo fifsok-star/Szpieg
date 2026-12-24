@@ -54,7 +54,7 @@ const E = {
     <div class="kto"><button class="ja" data-a="awatar" aria-label="Zmień postać">${im(ja.av)}</button><input class="pole" id="nick" maxlength="14" placeholder="Twój nick" autocomplete="off" enterkeyhint="done" value="${esc(ja.nick)}" aria-label="Twój nick"></div>
     ${kodZLinku.length === 4 ? `<button class="btn" data-a="dolacz" data-kod="${kodZLinku}">Dołącz do pokoju ${kodZLinku}</button><button class="link" data-a="bezlinku">Inny pokój</button>`
       : `<button class="btn" data-a="stworz">Stwórz pokój</button><button class="btn jasny" data-a="mamkod">Mam kod pokoju</button>`}
-    ${powrot()}<button class="link" data-a="zasady">Jak grać</button>`,
+    ${powrot()}<div class="linki"><button class="link" data-a="zasady">Jak grać</button>${zainstalowana() ? '' : '<button class="link" data-a="instalacja">Zainstaluj grę</button>'}</div>`,
   laczenie: () => `<div class="rosnij"></div><div class="krec"></div><h2 class="srodek">Szukam pokoju ${esc(pokoj?.kod || '')}</h2><p class="srodek cicho">To zwykle trwa kilka sekund.</p><div class="rosnij"></div><button class="link" data-a="przerwij">Wróć</button>`,
   lobby: () => {
     const n = w.gracze.length, H = host();
@@ -215,13 +215,36 @@ function menu() {
   arkusz(`<h2>Pokój ${esc(w.kod)}</h2>
     <button class="btn jasny" data-a="zasady">Jak grać</button>
     <button class="btn jasny" data-a="dzwiek">${im(D.wlaczony() ? '🔊' : '🔇')}Dźwięk: ${D.wlaczony() ? 'włączony' : 'wyłączony'}</button>
+    ${zainstalowana() ? '' : '<button class="btn jasny" data-a="instalacja">Zainstaluj grę</button>'}
     ${H && gra ? '<button class="btn jasny" data-a="pomin">Przerwij rundę bez punktów</button>' : ''}
     ${H && w.faza !== 'lobby' ? '<button class="btn jasny" data-a="lobby">Wróć wszyscy do poczekalni</button>' : ''}
     ${H && w.gracze.length > 1 ? '<button class="btn jasny" data-a="usuwanie">Usuń gracza</button>' : ''}
     <button class="btn jasny" data-a="wyjdz">${H ? 'Zamknij pokój' : 'Wyjdź z pokoju'}</button><p class="srodek cicho">Połączenie: ${pokoj.siec.opis()}</p>`);
 }
 
+/* ---------- instalacja ---------- */
+let zacheta = null; // Chrome na Androidzie pozwala zainstalować jednym przyciskiem
+const zainstalowana = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const system = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? 'ios' : 'android';
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); zacheta = e; if ($('.instal')) instalacja('android'); });
+addEventListener('appinstalled', () => { zacheta = null; zamknij(); toast('Gra zainstalowana. Szukaj ikony z okiem.'); if (ekran === 'start') rysuj(); });
+const UDOST = '<svg class="wtekscie" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 6.5L12 3l4 3.5M7 10H5v11h14V10h-2"/></svg>';
+const KROKI = {
+  ios: `<ol><li>Otwórz tę stronę w <b>Safari</b>.</li><li>Stuknij <b>Udostępnij</b> ${UDOST}. Jeśli nie widzisz tej ikony, stuknij najpierw trzy kropki.</li><li>Przewiń listę i wybierz <b>Do ekranu początkowego</b>.</li><li>Stuknij <b>Dodaj</b>.</li></ol>`,
+  android: `<ol><li>Otwórz tę stronę w <b>Chrome</b>.</li><li>Stuknij <b>trzy kropki</b> w prawym górnym rogu.</li><li>Wybierz <b>Dodaj do ekranu głównego</b> albo <b>Zainstaluj aplikację</b>.</li><li>Potwierdź: <b>Zainstaluj</b>.</li></ol>`
+};
+function instalacja(s) {
+  arkusz(`<div class="instal"><h2>Zainstaluj grę</h2>
+    <div class="tryb dwa">${[['ios', 'iPhone, iPad'], ['android', 'Android']].map(([k, o]) => `<button data-a="instalacja" data-s="${k}" aria-pressed="${k === s}">${o}</button>`).join('')}</div>
+    ${s === 'android' && zacheta ? '<button class="btn" data-a="instaluj">Zainstaluj teraz</button><p class="cicho">Albo ręcznie:</p>' : ''}
+    ${KROKI[s]}
+    <p class="cicho">Link otwarty w Messengerze lub WhatsAppie? Najpierw wybierz w menu otwarcie w przeglądarce.</p>
+    <p class="cicho">W zainstalowanej grze dołączysz przyciskiem „Mam kod pokoju”.</p></div>`);
+}
+
 const A = {
+  instalacja: d => { const n = $('#nick'); if (n) ja.nick = n.value; instalacja(d.s || system()); },
+  instaluj: async () => { const z = zacheta; if (!z) return; zacheta = null; z.prompt(); await z.userChoice; if ($('.instal')) instalacja('android'); },
   awatar: () => { const n = $('#nick'); if (n) ja.nick = n.value; arkusz(`<h2>Wybierz postać</h2><div class="awatary">${AWATARY.map(a => `<button data-a="av" data-av="${a}" class="${a === ja.av ? 'wyb' : ''}">${im(a)}</button>`).join('')}</div>`); },
   av: d => { ja.av = d.av; zapiszJa(); zamknij(); rysuj(); },
   stworz: () => { if (mamNick()) zaloz(); },

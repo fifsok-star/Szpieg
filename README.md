@@ -4,6 +4,22 @@ Gra towarzyska na telefony, 3–8 osób. Wszyscy widzą to samo miejsce lub rzec
 
 **Graj:** https://fifsok-star.github.io/Szpieg/
 
+## Instalacja na telefonie
+
+**iPhone, iPad (Safari)**
+
+1. Otwórz stronę gry w Safari.
+2. Stuknij Udostępnij (jeśli nie widać ikony, najpierw trzy kropki).
+3. Wybierz „Do ekranu początkowego”, potem „Dodaj”.
+
+**Android (Chrome)**
+
+1. Otwórz stronę gry w Chrome.
+2. Stuknij trzy kropki w prawym górnym rogu.
+3. Wybierz „Dodaj do ekranu głównego” albo „Zainstaluj aplikację” i potwierdź.
+
+W Messengerze lub WhatsAppie najpierw otwórz link w przeglądarce. Te same kroki są w grze pod „Zainstaluj grę”.
+
 ## Włączenie strony
 
 Settings → Pages → Source: *Deploy from a branch* → `main`, folder `/ (root)` → Save.

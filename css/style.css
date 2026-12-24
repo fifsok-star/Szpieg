@@ -103,3 +103,4 @@ h2{font-size:clamp(28px,8.4vw,38px)}
 .para .btn{flex:1 1 0;width:auto;min-width:0}.para .btn:last-child:not(:first-child){flex:0 0 62px}.kto .pole{flex:1 1 0;width:auto;min-width:0}
 .gracze .teraz .kolo{margin-bottom:5px}.btn{position:relative;z-index:6}.kodpokoju{margin-bottom:8px;flex:none}
 .gracze:has(.osoba:nth-child(7)){gap:4px}.gracze:has(.osoba:nth-child(7)) .kolo{width:34px;height:34px}.gracze:has(.osoba:nth-child(7)) .kolo img{width:25px;height:25px}.gracze:has(.osoba:nth-child(7)) .osoba{font-size:11px}
+.linki{display:flex;justify-content:center;gap:8px;flex:none}.instal{display:grid;gap:14px}.tryb.dwa{grid-template-columns:1fr 1fr}.wtekscie{width:22px;height:22px;display:inline-block;vertical-align:-5px}
