@@ -1,0 +1,4 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Test połączenia</title><body style="font:18px sans-serif;padding:20px"><h1>Test połączenia</h1><ul id="l"></ul><script>
+const S=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://mqtt.eclipseprojects.io/mqtt','wss://test.mosquitto.org/mqtt','wss://mqtt-dashboard.com:8884/mqtt','wss://0.peerjs.com/peerjs?key=peerjs&id=szp'+Date.now()+'&token=x&version=1.5.4','wss://ntfy.sh/szpieg-test/ws','wss://nos.lol','wss://relay.damus.io'];
+for(const u of S){const li=document.createElement('li');li.textContent=u.slice(0,50)+' …';l.append(li);const t=Date.now();const w=new WebSocket(u,/mqtt/.test(u)?'mqtt':undefined);const f=x=>{if(!li.d){li.d=1;li.textContent=u.slice(0,50)+' '+x+' '+(Date.now()-t)+' ms'}};w.onopen=()=>f('OK');w.onclose=e=>f('BLAD '+e.code);setTimeout(()=>f('LIMIT'),12000)}
+</script>
