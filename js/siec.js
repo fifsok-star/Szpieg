@@ -125,6 +125,7 @@ export class Siec {
     if (!this.koniec) this.wprost = new Bezposrednie(id, host, this, { debug: 0, ...o });
   }
   get ok() { return this.pol.some(p => p.ok) || !!this.wprost?.ok; }
+  opis() { return `serwery ${this.pol.filter(p => p.ok).length} z ${this.pol.length}, bezpośrednio: ${this.wprost?.ok ? 'tak' : 'nie'}`; }
   stan() { this.naStan(this.ok); }
   sluchaj(t, fn) { this.tematy.set(t, fn); this.pol.forEach(p => p.ok && p.sub(t)); }
   wyslij(t, d) { this.pol.forEach(p => p.pub(t, d)); this.wprost?.pub(t, d); }

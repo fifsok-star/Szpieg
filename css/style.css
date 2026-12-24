@@ -102,3 +102,4 @@ h2{font-size:clamp(28px,8.4vw,38px)}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}.konfetti{display:none}.krec{animation-duration:2s!important}}
 .para .btn{flex:1 1 0;width:auto;min-width:0}.para .btn:last-child:not(:first-child){flex:0 0 62px}.kto .pole{flex:1 1 0;width:auto;min-width:0}
 .gracze .teraz .kolo{margin-bottom:5px}.btn{position:relative;z-index:6}.kodpokoju{margin-bottom:8px;flex:none}
+.gracze:has(.osoba:nth-child(7)){gap:4px}.gracze:has(.osoba:nth-child(7)) .kolo{width:34px;height:34px}.gracze:has(.osoba:nth-child(7)) .kolo img{width:25px;height:25px}.gracze:has(.osoba:nth-child(7)) .osoba{font-size:11px}

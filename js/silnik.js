@@ -1,5 +1,5 @@
 // Zasady gry. Działa tylko u hosta; reszta graczy dostaje gotowy widok bez cudzych sekretów.
-import { HASLA } from './hasla.js';
+import { HASLA, AWATARY } from './hasla.js';
 import { PYTANIA } from './pytania.js';
 
 export const MAX = 8, MIN = 3, LISTA = 24;
@@ -28,7 +28,8 @@ export class Silnik {
     if (ten) return { blad: 'zajety' };
     if (s.faza !== 'lobby') return { blad: 'trwa' };
     if (s.gracze.length >= MAX) return { blad: 'pelny' };
-    p = { id: s.nast++, pid, nick, av: String(av || '🦊').slice(0, 8), pkt: 0, bylSzpiegiem: 0, on: true, host: !s.gracze.length, n: 0 };
+    if (!AWATARY.includes(av) || s.gracze.some(q => q.av === av)) av = tasuj(AWATARY.filter(a => !s.gracze.some(q => q.av === a)))[0];
+    p = { id: s.nast++, pid, nick, av, pkt: 0, bylSzpiegiem: 0, on: true, host: !s.gracze.length, n: 0 };
     s.gracze.push(p);
     return { ok: true, p };
   }

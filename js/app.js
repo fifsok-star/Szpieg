@@ -218,7 +218,7 @@ function menu() {
     ${H && gra ? '<button class="btn jasny" data-a="pomin">Przerwij rundę bez punktów</button>' : ''}
     ${H && w.faza !== 'lobby' ? '<button class="btn jasny" data-a="lobby">Wróć wszyscy do poczekalni</button>' : ''}
     ${H && w.gracze.length > 1 ? '<button class="btn jasny" data-a="usuwanie">Usuń gracza</button>' : ''}
-    <button class="btn jasny" data-a="wyjdz">${H ? 'Zamknij pokój' : 'Wyjdź z pokoju'}</button>`);
+    <button class="btn jasny" data-a="wyjdz">${H ? 'Zamknij pokój' : 'Wyjdź z pokoju'}</button><p class="srodek cicho">Połączenie: ${pokoj.siec.opis()}</p>`);
 }
 
 const A = {
