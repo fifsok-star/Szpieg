@@ -1,0 +1,275 @@
+import { AWATARY, HASLA, IKONY, plik } from './hasla.js';
+import { MIN, MAX } from './silnik.js';
+import { Host, Gosc } from './pokoj.js';
+import { Karta } from './karta.js';
+import * as D from './dzwiek.js';
+
+const app = document.getElementById('app'), $ = (s, e = document) => e.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const im = (e, k = '') => `<img src="${esc(plik(e))}" alt="" class="${k}" draggable="false">`;
+const MENU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+const QRIK = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2M20 14v6h-6v-2M18 18h-1"/></svg>';
+const czytaj = (m, k) => { try { return JSON.parse(m.getItem(k)); } catch { return null; } };
+
+let pokoj = null, w = null, poprz = null, ekran = 'start', wybor = null, blad = '', zalegly = false, sieciOk = true, hostOk = true;
+const param = new URLSearchParams(location.search);
+let kodZLinku = (param.get('pokoj') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+const ja = czytaj(localStorage, 'szpieg-ja') || { nick: '', av: AWATARY[Math.floor(Math.random() * AWATARY.length)] };
+const zapiszJa = () => localStorage.setItem('szpieg-ja', JSON.stringify(ja));
+
+/* ---------- karta ---------- */
+const karta = new Karta({
+  naZajrzenie: () => { D.graj('karta'); D.wibruj(12); const b = $('[data-a=gotowy]'); if (b) { b.disabled = false; b.textContent = 'Znam swoją kartę'; } },
+  naPuszczenie: () => { if (zalegly) { zalegly = false; rysuj(); } }
+});
+const rozmiarNapisu = t => Math.min(15.5, 118 / Math.max(...t.split(' ').map(s => s.length)), t.length > 16 ? 11.5 : 99);
+const awers = (nad, nazwa, img) => `<small>${nad}</small><b style="--fs:${rozmiarNapisu(nazwa).toFixed(1)}">${esc(nazwa)}</b><div class="obrazki">${img.map(e => im(e)).join('')}</div>`;
+let kluczKarty = null;
+function wstawKarte() {
+  const m = $('.pod', app); if (!m) return;
+  if (karta.el.parentNode !== m) m.append(karta.el);
+  const r = m.getBoundingClientRect(), h = Math.max(120, Math.min(r.height - 6, (r.width * .86) / .75, 440));
+  if (Math.abs(h - (karta.h || 0)) > 1) karta.rozmiar(h * .75, h);
+  if (!w) { kluczKarty = null; karta.zajrzal = false; karta.tresc(awers('Karta uchylona!', 'Tak zajrzysz', ['🤫'])); return; }
+  const k = w.kod + w.r.klucz;
+  if (k !== kluczKarty) { kluczKarty = k; karta.zajrzal = false; karta.podpowiedz = w.faza === 'karty'; }
+  const rz = w.r.kat === 'miejsce' ? 'miejsce' : 'rzecz', c = w.r.karta;
+  karta.tresc(c.szpieg ? awers(`Reszta widzi ${rz}`, 'Szpieg', ['🕵️']) : awers(w.r.kat === 'miejsce' ? 'Miejsce' : 'Rzecz', c.nazwa, c.img));
+}
+addEventListener('resize', () => { if (!karta.trzymana) wstawKarte(); });
+
+/* ---------- ekrany ---------- */
+const G = id => w.gracze.find(p => p.id === id) || { nick: 'Ktoś', av: '👻', pkt: 0 };
+const host = () => w.gracze.find(p => p.id === w.ja)?.host;
+const gora = t => `<div class="gora"><span>${t}</span><button class="ikona" data-a="menu" aria-label="Menu">${MENU}</button></div>`;
+const rundaT = () => `Runda ${w.runda} z ${w.rund}`;
+const ludzie = (kl, ids) => `<div class="gracze">${(ids || w.gracze.map(p => p.id)).map(G).map(p => `<div class="osoba ${kl(p)} ${p.on === false ? 'off' : ''}"><div class="kolo">${im(p.av)}</div><span>${esc(p.nick)}</span><span class="pkt">${p.pkt} pkt</span></div>`).join('')}</div>`;
+const KARTA = '<div class="pod rosnij"></div>';
+
+const E = {
+  start: () => `
+    <h1 class="logo">Szpieg</h1>
+    ${KARTA}
+    ${blad ? `<div class="blad" role="alert">${esc(blad)}</div>` : ''}
+    <div class="kto"><button class="ja" data-a="awatar" aria-label="Zmień postać">${im(ja.av)}</button><input class="pole" id="nick" maxlength="14" placeholder="Twój nick" autocomplete="off" enterkeyhint="done" value="${esc(ja.nick)}" aria-label="Twój nick"></div>
+    ${kodZLinku.length === 4 ? `<button class="btn" data-a="dolacz" data-kod="${kodZLinku}">Dołącz do pokoju ${kodZLinku}</button><button class="link" data-a="bezlinku">Inny pokój</button>`
+      : `<button class="btn" data-a="stworz">Stwórz pokój</button><button class="btn jasny" data-a="mamkod">Mam kod pokoju</button>`}
+    ${powrot()}<button class="link" data-a="zasady">Jak grać</button>`,
+  laczenie: () => `<div class="rosnij"></div><div class="krec"></div><h2 class="srodek">Szukam pokoju ${esc(pokoj?.kod || '')}</h2><p class="srodek cicho">To zwykle trwa kilka sekund.</p><div class="rosnij"></div><button class="link" data-a="przerwij">Wróć</button>`,
+  lobby: () => {
+    const n = w.gracze.length, H = host();
+    return `${gora('Kod pokoju')}
+    <div class="kodpokoju" aria-label="Kod ${esc(w.kod)}">${[...w.kod].map(l => `<span>${esc(l)}</span>`).join('')}</div>
+    <div class="para"><button class="btn jasny" data-a="wyslij">Wyślij link do pokoju</button><button class="btn jasny" data-a="qr" aria-label="Pokaż kod QR">${QRIK}</button></div>
+    <div class="miejsca rosnij">${Array.from({ length: MAX }, (_, i) => w.gracze[i]).map(p => p ? `<div class="osoba ${p.host ? 'host' : ''} ${p.on ? '' : 'off'}"><div class="kolo">${im(p.av)}</div><span>${esc(p.nick)}</span></div>` : '<div class="osoba pusty"><div class="kolo"></div><span>wolne</span></div>').join('')}</div>
+    ${H ? `<div class="tryb">${[['mix', 'Wszystko'], ['miejsce', 'Miejsca'], ['rzecz', 'Rzeczy']].map(([t, o]) => `<button data-a="tryb" data-tryb="${t}" aria-pressed="${w.tryb === t}">${o}</button>`).join('')}</div>
+      <button class="btn" data-a="start" ${n < MIN ? 'disabled' : ''}>${n < MIN ? `Brakuje jeszcze ${MIN - n === 1 ? 'jednej osoby' : 'dwóch osób'}` : `Rozdaj karty (${n} ${n < 5 ? 'osoby' : 'osób'})`}</button>`
+      : `<p class="srodek">Czekamy, aż <b>${esc(w.gracze.find(p => p.host)?.nick)}</b> rozda karty.</p>`}`;
+  },
+  karty: () => {
+    const got = w.r.gotowi.includes(w.ja), brak = w.gracze.filter(p => !w.r.gotowi.includes(p.id));
+    return `${gora(rundaT())}${ludzie(p => w.r.gotowi.includes(p.id) ? 'zrob' : '')}
+    ${w.r.info ? `<div class="blad">${esc(w.r.info)}</div>` : ''}
+    <div class="ogl"><h2>Zajrzyj do karty</h2><p>Połóż palec na dole karty i przesuń w górę. Uważaj, kto patrzy.</p></div>
+    ${KARTA}
+    ${got ? `<p class="srodek" style="min-height:58px">Czekamy: ${brak.map(p => esc(p.nick)).join(', ')}</p>` : `<button class="btn" data-a="gotowy" ${karta.zajrzal && kluczKarty === w.kod + w.r.klucz ? '' : 'disabled'}>${karta.zajrzal && kluczKarty === w.kod + w.r.klucz ? 'Znam swoją kartę' : 'Najpierw zajrzyj'}</button>`}`;
+  },
+  pytania: () => {
+    const r = w.r, kto = G(r.kolej[r.idx]), m = kto.id === w.ja;
+    return `${gora(rundaT() + `, kolejka ${r.kolejka}`)}${ludzie(p => p.id === kto.id ? 'teraz' : r.kolej.indexOf(p.id) < r.idx ? 'zrob' : '', r.kolej)}
+    <div class="dymek ${m ? 'moje' : ''}" aria-live="polite"><div class="tytul">${esc(kto.nick)}</div><p>${esc(r.pyt)}</p></div>
+    ${KARTA}
+    ${m ? `<button class="btn" data-a="odp">Już odpowiedziane, dalej</button><button class="link" data-a="inne">Wylosuj inne pytanie</button>`
+      : `<p class="srodek">Odpowiada tylko <b>${esc(kto.nick)}</b>. Słuchaj uważnie.</p>${host() ? `<button class="link" data-a="odp">Przejdź do następnej osoby</button>` : ''}`}`;
+  },
+  decyzja: () => {
+    const r = w.r, pas = r.pas.includes(w.ja), sp = r.spalone.includes(w.ja), szp = r.karta.szpieg;
+    const pud = r.pudlo ? `<div class="ogl alarm"><h2>Pudło!</h2><p><b>${esc(G(r.pudlo.kto).nick)}</b> wskazuje: <b>${esc(G(r.pudlo.cel).nick)}</b>. To nie szpieg, gramy dalej.</p></div>` : `<div class="ogl"><h2>Wszyscy odpowiedzieli</h2><p>Czy ktoś już wie?</p></div>`;
+    const czek = w.gracze.filter(p => !r.pas.includes(p.id) && !r.spalone.includes(p.id));
+    return `${gora(rundaT() + `, kolejka ${r.kolejka}`)}${ludzie(p => r.spalone.includes(p.id) ? 'spal' : r.pas.includes(p.id) ? 'zrob' : '')}
+    ${pud}${KARTA}
+    ${sp ? `<p class="srodek">Twój strzał w tej rundzie już był. Czekamy: ${czek.map(p => esc(p.nick)).join(', ')}</p>`
+      : `<button class="btn" data-a="wiem">${szp ? `Wiem, co to za ${r.kat}` : 'Ja wiem, kto jest szpiegiem'}</button>
+      ${pas ? `<p class="srodek" style="min-height:58px">Czekamy: ${czek.map(p => esc(p.nick)).join(', ')}</p>` : '<button class="btn jasny" data-a="pas">Jeszcze nie wiem, grajmy dalej</button>'}`}`;
+  },
+  wskazuje: () => {
+    const k = G(w.r.kto), m = k.id === w.ja;
+    return m ? `${gora(rundaT())}<div class="ogl"><h2>Kto jest szpiegiem?</h2><p>Masz jeden strzał w tej rundzie.</p></div>
+      <div class="listaosob rosnij przewin">${w.gracze.filter(p => p.id !== w.ja).map(p => `<button data-a="wyb" data-w="${p.id}" class="${wybor == p.id ? 'wyb' : ''}">${im(p.av)}${esc(p.nick)}</button>`).join('')}</div>
+      <button class="btn" data-a="wskaz" ${wybor ? '' : 'disabled'}>${wybor ? `Szpieg to ${esc(G(+wybor).nick)}` : 'Wybierz osobę'}</button><button class="link" data-a="cofnij">Jednak nie wiem</button>`
+      : `${gora(rundaT())}<div class="rosnij"></div><div class="ogl alarm">${im(k.av, 'av')}<h2>${esc(k.nick)} wie, kto jest szpiegiem!</h2><p>Zaraz padnie imię. Zachowaj kamienną twarz.</p></div>${KARTA}`;
+  },
+  zgaduje: () => {
+    const k = G(w.r.kto), m = k.id === w.ja, co = w.r.kat;
+    return m ? `${gora(rundaT())}<div class="ogl"><h2>Co to za ${co}?</h2><p>Wszyscy już wiedzą, że to Ty. Masz jeden strzał.</p></div>
+      <div class="hasla rosnij przewin" lang="pl">${w.r.lista.map(h => `<button data-a="wyb" data-w="${h.id}" class="${wybor == h.id ? 'wyb' : ''}">${im(h.img[0])}${esc(h.nazwa)}</button>`).join('')}</div>
+      <button class="btn" data-a="haslo" ${wybor ? '' : 'disabled'}>${wybor ? `To ${esc(w.r.lista.find(h => h.id === wybor)?.nazwa.toLocaleLowerCase('pl') || '')}` : `Wybierz ${co}`}</button>`
+      : `${gora(rundaT())}<div class="rosnij"></div><div class="ogl alarm">${im(k.av, 'av')}<h2>${esc(k.nick)} to szpieg!</h2><p>I twierdzi, że wie, co to za ${co}. Nic nie podpowiadajcie.</p></div>${KARTA}`;
+  },
+  wynik: () => {
+    const x = w.r.wynik, s = G(x.szpieg), k = G(x.kto);
+    const [t, o] = { zlapany: ['Szpieg złapany!', `${esc(k.nick)} trafia w dziesiątkę.`], zgadl: ['Szpieg wygrywa!', `${esc(s.nick)} odgaduje hasło.`],
+      niezgadl: ['Szpieg wpadł!', `Strzał: ${esc(x.strzal?.nazwa || '')}. Nie tym razem.`], uciekl: ['Szpieg uciekł!', 'Nikt go nie wskazał, wszystkie strzały zużyte.'], pominieta: ['Runda przerwana', 'Nikt nie dostaje punktów.'] }[x.typ];
+    const L = [...w.gracze].sort((a, b) => b.pkt - a.pkt), ost = w.runda >= w.rund;
+    return `${gora(rundaT())}<div class="ogl alarm"><h2>${t}</h2><p>${o}</p></div>
+    <div class="odkryte"><div><small>Szpieg</small>${im(s.av)}${esc(s.nick)}</div><div><small>${w.r.kat === 'miejsce' ? 'Miejsce' : 'Rzecz'}</small>${im(x.haslo.img[0])}${esc(x.haslo.nazwa)}</div></div>
+    <div class="listaosob rosnij przewin">${L.map(p => { const z = x.zm[p.id]; return `<div class="wiersz ${p.id === w.ja ? 'ty' : ''}">${im(p.av)}${esc(p.nick)}${z ? `<span class="zm ${z < 0 ? 'minus' : ''}">${z > 0 ? '+' : '−'}${Math.abs(z)}</span>` : ''}<span class="suma">${p.pkt}</span></div>`; }).join('')}</div>
+    ${host() ? `<button class="btn" data-a="dalej">${ost ? 'Pokaż wyniki końcowe' : 'Następna runda'}</button>` : `<p class="srodek">${ost ? 'Za chwilę wyniki końcowe.' : 'Czekamy na kolejną rundę.'}</p>`}`;
+  },
+  koniec: () => {
+    const L = [...w.gracze].sort((a, b) => b.pkt - a.pkt), m = p => 1 + L.filter(q => q.pkt > p.pkt).length;
+    const pod = [L[1], L[0], L[2]].filter(Boolean), wyg = L.filter(p => m(p) === 1);
+    return `${gora('Koniec gry')}<div class="ogl alarm"><h2>${wyg.length > 1 ? 'Remis na szczycie!' : `Wygrywa ${esc(wyg[0].nick)}!`}</h2></div>
+    <div class="podium">${pod.map(p => `<div class="m${m(p)}">${im(p.av)}<span>${esc(p.nick)}</span><i>${m(p)}</i></div>`).join('')}</div>
+    <div class="listaosob rosnij przewin">${L.map(p => `<div class="wiersz ${p.id === w.ja ? 'ty' : ''}">${im(p.av)}${esc(p.nick)}<span class="suma">${p.pkt}</span></div>`).join('')}</div>
+    ${host() ? '<button class="btn" data-a="lobby">Zagraj jeszcze raz</button>' : `<p class="srodek">Rewanż rozpocznie ${esc(w.gracze.find(p => p.host)?.nick)}.</p>`}`;
+  }
+};
+function powrot() {
+  const h = czytaj(localStorage, 'szpieg-host'), g = czytaj(localStorage, 'szpieg-gosc'), swiezy = x => x && Date.now() - x.czas < 3 * 36e5;
+  if (kodZLinku) return '';
+  if (swiezy(h) && h.stan.gracze.length > 1 && !(swiezy(g) && g.czas > h.czas)) return `<button class="link" data-a="wroc-host">Wróć do swojego pokoju ${esc(h.stan.kod)}</button>`;
+  if (swiezy(g)) return `<button class="link" data-a="wroc-gosc">Wróć do pokoju ${esc(g.kod)}</button>`;
+  return '';
+}
+
+let ostHtml = '';
+function rysuj() {
+  if (karta.trzymana) { zalegly = true; return; }
+  const html = E[ekran]();
+  if (html !== ostHtml) {
+    const lista = $('.przewin', app), sc = lista?.scrollTop, stary = app.dataset.e, n = $('#nick');
+    if (n) ja.nick = n.value;
+    const nowy = html === ostHtml ? html : E[ekran]();
+    karta.el.remove(); app.innerHTML = nowy; app.dataset.e = ekran; ostHtml = nowy;
+    if (stary === ekran && sc) { const l = $('.przewin', app); if (l) l.scrollTop = sc; }
+  }
+  wstawKarte();
+}
+const idz = e => { ekran = e; ostHtml = ''; rysuj(); };
+
+/* ---------- pokój ---------- */
+function naWidok(v) {
+  poprz = w; w = v;
+  if (!poprz || poprz.faza !== v.faza || poprz.r?.klucz !== v.r?.klucz) {
+    wybor = null; if (poprz) zamknij();
+    if (poprz) {
+      if (v.faza === 'wskazuje' || v.faza === 'zgaduje') { D.graj('alarm'); D.wibruj([90, 60, 90, 60, 200]); }
+      else if (v.faza === 'karty') D.graj('karta');
+      else if (v.faza === 'decyzja') D.graj(v.r.pudlo ? 'nie' : 'krok');
+      else if (v.faza === 'wynik') { const z = v.r.wynik.zm[v.ja] || 0; D.graj(z < 0 ? 'nie' : 'tak'); if (z > 0) konfetti(); }
+      else if (v.faza === 'koniec') { D.graj('tak'); konfetti(); }
+    }
+  }
+  if (v.faza === 'pytania' && v.r.kolej[v.r.idx] === v.ja && (poprz?.r?.nrPyt !== v.r.nrPyt || poprz?.faza !== 'pytania')) { D.graj('ty'); D.wibruj([40, 50, 40]); }
+  if (ekran !== v.faza) ekran = v.faza;
+  if (pokoj instanceof Gosc) zapiszGoscia();
+  rysuj(); czuwaj();
+}
+function zapiszGoscia() { const j = JSON.stringify({ czas: Date.now(), kod: pokoj.kod, pid: pokoj.pid }); try { sessionStorage.setItem('szpieg-gosc', j); localStorage.setItem('szpieg-gosc', j); } catch {} }
+const zapomnij = () => { for (const m of [sessionStorage, localStorage]) for (const k of ['szpieg-gosc', 'szpieg-host']) m.removeItem(k); };
+const BLEDY = { brak: 'Nie widzę takiego pokoju. Sprawdź kod i czy host ma otwartą grę.', siec: 'Nie mogę połączyć się z siecią. Sprawdź internet i spróbuj ponownie.', zajety: 'Ten nick jest już zajęty w tym pokoju. Wybierz inny.', trwa: 'W tym pokoju trwa już gra. Dołączysz, gdy się skończy.', pelny: `Pokój jest pełny (${MAX} osób).`, usuniety: 'Host usunął Cię z pokoju.', koniec: 'Host zamknął pokój.', nick: 'Wpisz swój nick, żeby zagrać.' };
+function naStart(b = '') { pokoj = null; w = poprz = null; blad = b; karta.podpowiedz = true; pasek(); idz('start'); }
+function stanSieci() {
+  if (!pokoj || !w) return pasek();
+  if (!sieciOk) pasek('Tracę połączenie, łączę ponownie…');
+  else if (!hostOk) pasek('Host zniknął. Niech otworzy grę na swoim telefonie.');
+  else pasek();
+}
+function zaloz(stan) {
+  if (!stan) zapomnij();
+  sieciOk = true; hostOk = true;
+  pokoj = new Host({ nick: ja.nick, av: ja.av, stan, naWidok, naSiec: ok => { sieciOk = ok; stanSieci(); } });
+  setTimeout(() => { if (pokoj instanceof Host && !pokoj.siec.ok) { sieciOk = false; stanSieci(); } }, 6000);
+}
+function dolacz(kod, pid) {
+  if (!pid) zapomnij();
+  blad = ''; sieciOk = hostOk = true;
+  pokoj = new Gosc({ kod, nick: ja.nick, av: ja.av, pid, naWidok,
+    naBlad: b => { if (['usuniety', 'koniec', 'trwa'].includes(b)) zapomnij(); zamknij(); naStart(BLEDY[b] || 'Coś poszło nie tak. Spróbuj ponownie.'); if (b === 'zajety' || b === 'nick') { kodZLinku = kod; rysuj(); } },
+    naSiec: ok => { sieciOk = ok; stanSieci(); }, naHosta: ok => { if (ok !== hostOk) { hostOk = ok; stanSieci(); } } });
+  idz('laczenie');
+}
+function mamNick() {
+  const n = $('#nick'); if (n) ja.nick = n.value.replace(/\s+/g, ' ').trim();
+  if (!ja.nick) { blad = BLEDY.nick; rysuj(); $('#nick')?.focus(); return false; }
+  zapiszJa(); blad = ''; return true;
+}
+const akcja = a => pokoj?.akcja(a);
+const adres = () => location.origin + location.pathname.replace(/index\.html$/, '') + '?pokoj=' + w.kod;
+async function wyslijLink() {
+  const url = adres(), d = { title: 'Szpieg', text: `Gramy w Szpiega! Kod pokoju: ${w.kod}`, url };
+  if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share(d); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(url); toast('Link skopiowany. Wklej go znajomym.'); } catch { arkusz(`<h2>Link do pokoju</h2><input class="pole" readonly value="${esc(url)}">`); }
+}
+
+/* ---------- arkusze ---------- */
+function arkusz(h) { zamknij(); const t = document.createElement('div'); t.className = 'tlo'; t.innerHTML = `<div class="arkusz" role="dialog" aria-modal="true">${h}<button class="link" data-a="zamknij">Zamknij</button></div>`; t.addEventListener('click', e => { if (e.target === t) zamknij(); }); document.body.append(t); }
+const zamknij = () => $('.tlo')?.remove();
+let pasT;
+function pasek(t) { clearTimeout(pasT); $('.pasek')?.remove(); if (t) { const p = document.createElement('div'); p.className = 'pasek'; p.setAttribute('role', 'status'); p.textContent = t; document.body.append(p); } }
+function toast(t) { pasek(t); pasT = setTimeout(stanSieci, 2600); }
+const ZASADY = `<h2>Jak grać</h2><ol><li>Każdy zagląda do swojej karty. Wszyscy widzą to samo miejsce lub tę samą rzecz. Szpieg widzi tylko, że jest szpiegiem.</li><li>Gra losuje pytania. Widzą je wszyscy, ale odpowiada na głos tylko wskazana osoba. Odpowiadaj prawdziwie, ale nie zdradzaj za dużo.</li><li>Gdy każdy odpowie na jedno pytanie, można wskazać szpiega albo odgadnąć hasło. Jeśli nikt nie wie, rusza kolejna kolejka.</li><li>Rund jest tyle, ilu graczy.</li></ol><h2 style="font-size:24px">Punkty</h2><ul><li>Trafnie wskazany szpieg: +1 dla Ciebie, −1 dla szpiega.</li><li>Pudło: bez kary, ale w tej rundzie już nie strzelasz.</li><li>Szpieg odgaduje hasło: +2. Nie trafia: −1.</li><li>Wszyscy spudłowali: szpieg ucieka i dostaje +1.</li></ul>`;
+function menu() {
+  const H = host(), gra = !['lobby', 'koniec', 'wynik'].includes(w.faza);
+  arkusz(`<h2>Pokój ${esc(w.kod)}</h2>
+    <button class="btn jasny" data-a="zasady">Jak grać</button>
+    <button class="btn jasny" data-a="dzwiek">${im(D.wlaczony() ? '🔊' : '🔇')}Dźwięk: ${D.wlaczony() ? 'włączony' : 'wyłączony'}</button>
+    ${H && gra ? '<button class="btn jasny" data-a="pomin">Przerwij rundę bez punktów</button>' : ''}
+    ${H && w.faza !== 'lobby' ? '<button class="btn jasny" data-a="lobby">Wróć wszyscy do poczekalni</button>' : ''}
+    ${H && w.gracze.length > 1 ? '<button class="btn jasny" data-a="usuwanie">Usuń gracza</button>' : ''}
+    <button class="btn jasny" data-a="wyjdz">${H ? 'Zamknij pokój' : 'Wyjdź z pokoju'}</button>`);
+}
+
+const A = {
+  awatar: () => { const n = $('#nick'); if (n) ja.nick = n.value; arkusz(`<h2>Wybierz postać</h2><div class="awatary">${AWATARY.map(a => `<button data-a="av" data-av="${a}" class="${a === ja.av ? 'wyb' : ''}">${im(a)}</button>`).join('')}</div>`); },
+  av: d => { ja.av = d.av; zapiszJa(); zamknij(); rysuj(); },
+  stworz: () => { if (mamNick()) zaloz(); },
+  mamkod: () => { if (mamNick()) { arkusz('<h2>Wpisz kod</h2><p>Cztery litery z ekranu hosta.</p><input class="pole kod" id="kod" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-label="Kod pokoju"><button class="btn" data-a="dolacz">Dołącz</button>'); $('#kod').focus(); } },
+  dolacz: d => { const k = (d.kod || $('#kod')?.value || '').toUpperCase().replace(/[^A-Z]/g, ''); if (k.length !== 4) return toast('Kod ma cztery litery.'); if (mamNick()) { zamknij(); dolacz(k); } },
+  bezlinku: () => { const n = $('#nick'); ja.nick = n.value; kodZLinku = ''; history.replaceState(null, '', location.pathname); rysuj(); },
+  przerwij: () => { pokoj?.wyjdz(); naStart(); },
+  'wroc-host': () => { const h = czytaj(localStorage, 'szpieg-host'); if (h) zaloz(h.stan); },
+  'wroc-gosc': () => { const g = czytaj(localStorage, 'szpieg-gosc'); if (g) dolacz(g.kod, g.pid); },
+  wyslij: wyslijLink,
+  qr: async () => { const { default: qrcode } = await import('../lib/qrcode.mjs'); const q = qrcode(0, 'M'); q.addData(adres()); q.make(); arkusz(`<h2 class="srodek">Zeskanuj aparatem</h2><div class="qr">${q.createSvgTag({ cellSize: 6, margin: 0, scalable: true })}</div><p class="srodek">albo wpisz kod <b>${esc(w.kod)}</b></p>`); },
+  tryb: d => akcja({ typ: 'tryb', tryb: d.tryb }), start: () => akcja({ typ: 'start' }), gotowy: () => akcja({ typ: 'gotowy' }),
+  odp: () => akcja({ typ: 'odp', nr: w.r.nrPyt }), inne: () => akcja({ typ: 'inne', nr: w.r.nrPyt }), pas: () => akcja({ typ: 'pas', k: w.r.kolejka }),
+  wiem: () => { if (w.r.karta.szpieg) arkusz(`<h2>Na pewno wiesz?</h2><p>Wszyscy zobaczą, że to Ty jesteś szpiegiem. Trafisz: +2 punkty. Nie trafisz: −1.</p><button class="btn" data-a="wiem2">Tak, zgaduję</button>`); else akcja({ typ: 'wiem' }); },
+  wiem2: () => { zamknij(); akcja({ typ: 'wiem' }); },
+  wyb: d => { wybor = d.w; rysuj(); },
+  wskaz: () => wybor && akcja({ typ: 'wskaz', cel: +wybor }), haslo: () => wybor && akcja({ typ: 'haslo', h: wybor }), cofnij: () => akcja({ typ: 'cofnij' }),
+  dalej: () => akcja({ typ: 'dalej' }), lobby: () => { zamknij(); akcja({ typ: 'lobby' }); }, pomin: () => { zamknij(); akcja({ typ: 'pomin' }); },
+  menu, zasady: () => arkusz(ZASADY), zamknij, dzwiek: () => { D.przelacz(); menu(); },
+  usuwanie: () => arkusz(`<h2>Kogo usunąć?</h2><div class="listaosob">${w.gracze.filter(p => !p.host).map(p => `<button data-a="wyrzuc" data-id="${p.id}">${im(p.av)}${esc(p.nick)}</button>`).join('')}</div>`),
+  wyrzuc: d => { zamknij(); akcja({ typ: 'wyrzuc', kogo: +d.id }); },
+  wyjdz: () => arkusz(`<h2>${host() ? 'Zamknąć pokój?' : 'Wyjść z pokoju?'}</h2><p>${host() ? 'Gra skończy się dla wszystkich.' : 'Twoje punkty przepadną.'}</p><button class="btn" data-a="wyjdz2">${host() ? 'Zamknij pokój' : 'Wyjdź z pokoju'}</button>`),
+  wyjdz2: () => { zamknij(); pokoj?.wyjdz(); zapomnij(); kodZLinku = ''; history.replaceState(null, '', location.pathname); naStart(); }
+};
+document.addEventListener('click', e => { D.odblokuj(); const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a]?.(b.dataset); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter') { if (e.target.id === 'kod') A.dolacz({}); if (e.target.id === 'nick') e.target.blur(); } if (e.key === 'Escape') zamknij(); });
+
+function konfetti() {
+  const k = document.createElement('div'); k.className = 'konfetti'; const c = ['#FFBE2E', '#E8355F', '#8FE3C8', '#F3FBFA'];
+  k.innerHTML = Array.from({ length: 46 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${c[i % 4]};animation-delay:${(Math.random() * .7).toFixed(2)}s;--dx:${(Math.random() * 160 - 80) | 0}px;--r:${(Math.random() * 1400 - 700) | 0}deg"></i>`).join('');
+  document.body.append(k); setTimeout(() => k.remove(), 3600);
+}
+
+/* ---------- telefon ---------- */
+let blokada;
+async function czuwaj() { if (blokada && !blokada.released) return; try { blokada = await navigator.wakeLock?.request('screen'); } catch {} }
+const obudz = () => { if (!document.hidden && pokoj) { pokoj.obudz(); if (w) czuwaj(); } };
+document.addEventListener('visibilitychange', obudz); addEventListener('online', obudz); addEventListener('pageshow', e => { if (e.persisted) obudz(); });
+
+const sh = czytaj(sessionStorage, 'szpieg-host'), sg = czytaj(sessionStorage, 'szpieg-gosc');
+if (sh && (!kodZLinku || kodZLinku === sh.stan.kod)) zaloz(sh.stan);
+else if (sg && (!kodZLinku || kodZLinku === sg.kod)) dolacz(sg.kod, sg.pid);
+else rysuj();
+document.fonts?.ready.then(() => { if (!karta.trzymana) wstawKarte(); });
+
+if ('serviceWorker' in navigator && !param.has('serwer')) {
+  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(r => {
+    const obr = new Set([...HASLA.miejsce, ...HASLA.rzecz].flatMap(h => h.img).concat(AWATARY, IKONY).map(plik));
+    setTimeout(() => r.active?.postMessage([...obr]), 3000);
+  }).catch(() => {});
+}

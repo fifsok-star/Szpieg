@@ -1,0 +1,189 @@
+// Zasady gry. Działa tylko u hosta; reszta graczy dostaje gotowy widok bez cudzych sekretów.
+import { HASLA } from './hasla.js';
+import { PYTANIA } from './pytania.js';
+
+export const MAX = 8, MIN = 3, LISTA = 24;
+const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
+const tasuj = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const wsp = s => String(s).trim().toLocaleLowerCase('pl');
+
+export function nowaGra(kod) {
+  return { kod, faza: 'lobby', tryb: 'mix', gracze: [], nast: 1, runda: 0, rund: 0, r: null, uzyteHasla: [], uzytePyt: { miejsce: [], rzecz: [] } };
+}
+
+export class Silnik {
+  constructor(stan) { this.s = stan; }
+  g(id) { return this.s.gracze.find(p => p.id === id); }
+  poPid(pid) { return this.s.gracze.find(p => p.pid === pid); }
+
+  dolacz(pid, nick, av) {
+    const s = this.s;
+    let p = this.poPid(pid);
+    if (p) { p.on = true; return { ok: true, p }; }
+    nick = String(nick || '').replace(/\s+/g, ' ').trim().slice(0, 14);
+    if (!nick) return { blad: 'nick' };
+    const ten = s.gracze.find(q => wsp(q.nick) === wsp(nick));
+    // ktoś wraca z nowego okna pod tym samym nickiem
+    if (ten && !ten.on && !ten.host) { ten.pid = pid; ten.on = true; ten.n = 0; return { ok: true, p: ten }; }
+    if (ten) return { blad: 'zajety' };
+    if (s.faza !== 'lobby') return { blad: 'trwa' };
+    if (s.gracze.length >= MAX) return { blad: 'pelny' };
+    p = { id: s.nast++, pid, nick, av: String(av || '🦊').slice(0, 8), pkt: 0, bylSzpiegiem: 0, on: true, host: !s.gracze.length, n: 0 };
+    s.gracze.push(p);
+    return { ok: true, p };
+  }
+
+  usun(id) {
+    const s = this.s, r = s.r, p = this.g(id);
+    if (!p || p.host) return false;
+    s.gracze = s.gracze.filter(q => q !== p);
+    if (s.faza === 'lobby' || s.faza === 'koniec' || s.faza === 'wynik') return true;
+    if (s.gracze.length < MIN) { this.zakoncz(); return true; }
+    if (r.szpieg === id) { s.runda--; this.rozdaj('Szpieg wyszedł z gry. Rozdajemy tę rundę od nowa.'); return true; }
+    const i = r.kolej.indexOf(id);
+    r.kolej = r.kolej.filter(x => x !== id);
+    if (s.faza === 'pytania') {
+      if (i < r.idx) r.idx--;
+      else if (i === r.idx) this.pytanie();
+    }
+    if (r.kto === id) { r.kto = null; if (s.faza === 'wskazuje') s.faza = 'decyzja'; }
+    this.sprawdz();
+    return true;
+  }
+
+  start() {
+    const s = this.s;
+    if (s.gracze.length < MIN) return false;
+    s.gracze.forEach(p => { p.pkt = 0; p.bylSzpiegiem = 0; });
+    s.runda = 0; s.rund = s.gracze.length;
+    this.rozdaj();
+    return true;
+  }
+
+  rozdaj(info = null) {
+    const s = this.s;
+    s.runda++;
+    const kat = s.tryb === 'mix' ? (rnd(2) ? 'miejsce' : 'rzecz') : s.tryb;
+    let pula = HASLA[kat].filter(h => !s.uzyteHasla.includes(h.id));
+    if (pula.length < 10) { s.uzyteHasla = s.uzyteHasla.filter(x => !x.startsWith(kat)); pula = HASLA[kat]; }
+    const haslo = pula[rnd(pula.length)];
+    s.uzyteHasla.push(haslo.id);
+    // kto był już szpiegiem, ma mniejszą szansę, ale nigdy zerową
+    const wagi = s.gracze.map(p => [12, 4, 1][Math.min(2, p.bylSzpiegiem)]);
+    let x = rnd(wagi.reduce((a, b) => a + b)), i = 0;
+    while (x >= wagi[i]) x -= wagi[i++];
+    const szpieg = s.gracze[i]; szpieg.bylSzpiegiem++;
+    s.r = { kat, haslo: haslo.id, szpieg: szpieg.id, gotowi: [], kolej: [], idx: 0, kolejka: 0, pyt: null, nrPyt: 0,
+      pas: [], spalone: [], kto: null, pudlo: null, lista: null, wynik: null, info };
+    s.faza = 'karty';
+  }
+
+  kolejka() {
+    const s = this.s, r = s.r, ost = r.kolej[r.kolej.length - 1];
+    let k = tasuj(s.gracze.map(p => p.id));
+    if (k[0] === ost && k.length > 1) k.push(k.shift()); // nikt nie odpowiada dwa razy pod rząd
+    r.kolej = k; r.idx = 0; r.kolejka++; r.pas = []; r.pudlo = null; r.info = null;
+    s.faza = 'pytania';
+    this.pytanie();
+  }
+
+  pytanie() {
+    const s = this.s, r = s.r;
+    if (r.idx >= r.kolej.length) { s.faza = 'decyzja'; r.pas = []; r.pyt = null; return; }
+    let u = s.uzytePyt[r.kat]; const P = PYTANIA[r.kat];
+    if (u.length >= P.length - 5) u = s.uzytePyt[r.kat] = u.slice(-20);
+    let wolne = P.map((_, i) => i).filter(i => !u.includes(i));
+    const n = wolne[rnd(wolne.length)];
+    u.push(n); r.pyt = P[n]; r.nrPyt++;
+  }
+
+  sprawdz() {
+    const s = this.s, r = s.r;
+    if (s.faza === 'karty') {
+      if (s.gracze.every(p => r.gotowi.includes(p.id))) this.kolejka();
+    } else if (s.faza === 'decyzja') {
+      const agenci = s.gracze.filter(p => p.id !== r.szpieg);
+      if (agenci.every(p => r.spalone.includes(p.id))) return this.wynik('uciekl', null);
+      if (s.gracze.every(p => r.pas.includes(p.id) || r.spalone.includes(p.id))) this.kolejka();
+    }
+  }
+
+  wynik(typ, kto, strzal = null) {
+    const s = this.s, r = s.r, zm = {};
+    if (typ === 'zlapany') { zm[kto] = 1; zm[r.szpieg] = -1; }
+    if (typ === 'zgadl') zm[r.szpieg] = 2;
+    if (typ === 'niezgadl') zm[r.szpieg] = -1;
+    if (typ === 'uciekl') zm[r.szpieg] = 1;
+    for (const id in zm) this.g(+id).pkt += zm[id];
+    r.wynik = { typ, kto, strzal, zm };
+    s.faza = 'wynik';
+  }
+
+  zakoncz() { this.s.faza = 'koniec'; }
+
+  // Zwraca true, gdy stan się zmienił
+  akcja(id, a) {
+    const s = this.s, r = s.r, p = this.g(id);
+    if (!p) return false;
+    const F = s.faza;
+    switch (a.typ) {
+      case 'awatar': if (F !== 'lobby') return false; p.av = String(a.av).slice(0, 8); return true;
+      case 'tryb': if (!p.host || F !== 'lobby' || !['mix', 'miejsce', 'rzecz'].includes(a.tryb)) return false; s.tryb = a.tryb; return true;
+      case 'start': return p.host && F === 'lobby' && this.start();
+      case 'gotowy': if (F !== 'karty' || r.gotowi.includes(id)) return false; r.gotowi.push(id); this.sprawdz(); return true;
+      case 'odp': // odpowiadający kończy, host może pomóc
+        if (F !== 'pytania' || a.nr !== r.nrPyt || !(p.host || r.kolej[r.idx] === id)) return false;
+        r.idx++; this.pytanie(); return true;
+      case 'inne': if (F !== 'pytania' || a.nr !== r.nrPyt || !(p.host || r.kolej[r.idx] === id)) return false;
+        this.pytanie(); return true;
+      case 'pas': if (F !== 'decyzja' || a.k !== r.kolejka || r.pas.includes(id)) return false; r.pas.push(id); r.info = null; this.sprawdz(); return true;
+      case 'wiem':
+        if (F !== 'decyzja' || r.spalone.includes(id)) return false;
+        r.kto = id; r.pudlo = null; r.info = null;
+        if (id === r.szpieg) {
+          const h = this.haslo(), inne = tasuj(HASLA[r.kat].filter(x => x.id !== h.id));
+          const bliskie = inne.filter(x => x.grupa === h.grupa).slice(0, 9);
+          const reszta = inne.filter(x => !bliskie.includes(x)).slice(0, LISTA - 1 - bliskie.length);
+          r.lista = [h, ...bliskie, ...reszta].sort((x, y) => x.nazwa.localeCompare(y.nazwa, 'pl')).map(x => x.id);
+          s.faza = 'zgaduje';
+        } else s.faza = 'wskazuje';
+        return true;
+      case 'cofnij': if (F !== 'wskazuje' || !(r.kto === id || p.host)) return false; r.kto = null; s.faza = 'decyzja'; return true;
+      case 'wskaz': {
+        const cel = this.g(a.cel);
+        if (F !== 'wskazuje' || r.kto !== id || !cel || cel.id === id) return false;
+        if (cel.id === r.szpieg) this.wynik('zlapany', id);
+        else { r.spalone.push(id); r.pudlo = { kto: id, cel: cel.id }; r.kto = null; s.faza = 'decyzja'; this.sprawdz(); }
+        return true;
+      }
+      case 'haslo':
+        if (F !== 'zgaduje' || id !== r.szpieg || !r.lista.includes(a.h)) return false;
+        this.wynik(a.h === r.haslo ? 'zgadl' : 'niezgadl', id, a.h); return true;
+      case 'dalej': if (!p.host || F !== 'wynik') return false;
+        if (s.runda >= s.rund || s.gracze.length < MIN) this.zakoncz(); else this.rozdaj(); return true;
+      case 'pomin': // host przerywa rundę bez punktów, np. gdy komuś padł telefon
+        if (!p.host || ['lobby', 'wynik', 'koniec'].includes(F)) return false; this.wynik('pominieta', null); return true;
+      case 'wyrzuc': return p.host && this.usun(a.kogo);
+      case 'wychodze': return this.usun(id);
+      case 'lobby': if (!p.host || F === 'lobby') return false;
+        s.faza = 'lobby'; s.r = null; s.gracze.forEach(q => { q.pkt = 0; q.bylSzpiegiem = 0; }); return true;
+    }
+    return false;
+  }
+
+  haslo() { return HASLA[this.s.r.kat].find(h => h.id === this.s.r.haslo); }
+
+  widok(id) {
+    const s = this.s, r = s.r, p = this.g(id);
+    const v = { kod: s.kod, faza: s.faza, ja: id, tryb: s.tryb, runda: s.runda, rund: s.rund,
+      gracze: s.gracze.map(({ id, nick, av, pkt, on, host }) => ({ id, nick, av, pkt, on, host })) };
+    if (!r || !p) return v;
+    const szp = r.szpieg === id, pok = h => { const { nazwa, img } = HASLA[r.kat].find(x => x.id === h); return { id: h, nazwa, img }; };
+    v.r = { klucz: s.runda + ':' + r.haslo.length + ':' + s.uzyteHasla.length, kat: r.kat, info: r.info, gotowi: r.gotowi, kolej: r.kolej, idx: r.idx, kolejka: r.kolejka,
+      pyt: r.pyt, nrPyt: r.nrPyt, pas: r.pas, spalone: r.spalone, kto: r.kto, pudlo: r.pudlo };
+    if (s.faza !== 'koniec') v.r.karta = szp ? { szpieg: true } : pok(r.haslo);
+    if (s.faza === 'zgaduje' && szp) v.r.lista = r.lista.map(pok);
+    if (r.wynik && s.faza === 'wynik') v.r.wynik = { ...r.wynik, strzal: r.wynik.strzal && pok(r.wynik.strzal), szpieg: r.szpieg, haslo: pok(r.haslo) };
+    return v;
+  }
+}
