@@ -1,4 +1,5 @@
-// Łączność przez publiczne serwery MQTT (kilka naraz, dla pewności). Wiadomości są szyfrowane.
+// Łączność dwiema drogami naraz: publiczne serwery MQTT i połączenie bezpośrednie (PeerJS).
+// Wystarczy, że działa jedna. Wiadomości są szyfrowane.
 const SERWERY = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
 const enc = new TextEncoder(), dec = new TextDecoder();
 export const los = (n = 12) => [...crypto.getRandomValues(new Uint8Array(n))].map(b => (b % 36).toString(36)).join('');
@@ -72,23 +73,67 @@ class Polaczenie {
   stop() { this.koniec = true; clearTimeout(this.tim); clearInterval(this.ping); const w = this.ws; this.ws = null; try { w && w.close(); } catch {} }
 }
 
+let ladowanie;
+const wczytajPeer = () => ladowanie ||= new Promise((ok, zle) => { const e = document.createElement('script'); e.src = new URL('../lib/peerjs.min.js', import.meta.url); e.onload = () => ok(window.Peer); e.onerror = () => { ladowanie = null; e.remove(); zle(); }; document.head.append(e); });
+const b64 = u => btoa(String.fromCharCode(...u)), zb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+class Bezposrednie {
+  constructor(id, host, siec, opcje) { Object.assign(this, { id, host, siec, opcje }); this.pol = new Set(); this.start(); }
+  get ok() { return this.host ? !!this.peer?.open : this.pol.size > 0; }
+  async start() {
+    clearTimeout(this.tim); if (this.koniec) return;
+    this.peer?.destroy(); this.pol.clear();
+    let Peer; try { Peer = await wczytajPeer(); } catch { return this.ponow(5000); }
+    if (this.koniec) return;
+    const p = this.peer = this.host ? new Peer(this.id, this.opcje) : new Peer(this.opcje);
+    p.on('open', () => { this.siec.stan(); if (!this.host && !this.pol.size) this.lacz(p); });
+    p.on('connection', c => this.przyjmij(c));
+    p.on('disconnected', () => { if (p === this.peer && !this.koniec) { this.siec.stan(); setTimeout(() => { if (p === this.peer && !p.destroyed && p.disconnected) p.reconnect(); }, 2500); } });
+    p.on('error', e => { if (p !== this.peer) return; if (e.type === 'peer-unavailable') { clearTimeout(this.tim); this.tim = setTimeout(() => this.lacz(p), 3000); } else if (p.destroyed || !p.open) this.ponow(4000); });
+  }
+  ponow(ms) { clearTimeout(this.tim); if (!this.koniec) this.tim = setTimeout(() => this.start(), ms); }
+  lacz(p) {
+    if (p !== this.peer || this.koniec || this.pol.size) return;
+    if (p.destroyed || !p.open) return this.ponow(1000);
+    const c = p.connect(this.id, { serialization: 'json', reliable: true });
+    if (!c) return this.ponow(3000);
+    this.przyjmij(c);
+    clearTimeout(this.tim); this.tim = setTimeout(() => { if (!c.open) this.start(); }, 12000);
+  }
+  przyjmij(c) {
+    c.on('open', () => { this.pol.add(c); this.siec.stan(); });
+    c.on('data', m => { try { if (typeof m?.t === 'string' && typeof m.d === 'string') this.siec.odebrano(m.t, zb64(m.d)); } catch {} });
+    const pad = () => { if (!this.pol.delete(c)) return; this.siec.stan(); if (!this.host) this.ponow(800); };
+    c.on('close', pad); c.on('error', pad);
+    c.on('iceStateChanged', s => { if (s === 'failed' || s === 'closed') { try { c.close(); } catch {} pad(); } });
+  }
+  pub(t, d) { const m = { t, d: b64(d) }; this.pol.forEach(c => { try { if (c.open) c.send(m); } catch {} }); }
+  obudz() { const p = this.peer; if (!p || p.destroyed) this.start(); else if (p.disconnected) p.reconnect(); }
+  stop() { this.koniec = true; clearTimeout(this.tim); this.peer?.destroy(); }
+}
+
 export class Siec {
   constructor(naStan = () => {}) {
     this.tematy = new Map(); this.naStan = naStan; this.widziane = new Set();
     let s = SERWERY;
-    if (location.hostname === 'localhost') { const t = new URLSearchParams(location.search).get('serwer'); if (t) s = t.split(','); }
+    if (location.hostname === 'localhost') { const t = new URLSearchParams(location.search).get('serwer'); if (t != null) s = t.split(',').filter(Boolean); }
     this.pol = s.map(u => new Polaczenie(u, this));
   }
-  get ok() { return this.pol.some(p => p.ok); }
+  bezposrednio(id, host) {
+    let o = {};
+    if (location.hostname === 'localhost') { const p = new URLSearchParams(location.search).get('peer'); if (!p) return; o = { host: 'localhost', port: +p, path: '/', config: { iceServers: [] } }; }
+    if (!this.koniec) this.wprost = new Bezposrednie(id, host, this, { debug: 0, ...o });
+  }
+  get ok() { return this.pol.some(p => p.ok) || !!this.wprost?.ok; }
   stan() { this.naStan(this.ok); }
   sluchaj(t, fn) { this.tematy.set(t, fn); this.pol.forEach(p => p.ok && p.sub(t)); }
-  wyslij(t, d) { this.pol.forEach(p => p.pub(t, d)); }
+  wyslij(t, d) { this.pol.forEach(p => p.pub(t, d)); this.wprost?.pub(t, d); }
   odebrano(t, d) {
     const id = hex(d.slice(0, 12)); // losowy początek szyfru = identyfikator, usuwa duplikaty z kilku serwerów
     if (d.length < 28 || this.widziane.has(id)) return;
     this.widziane.add(id); if (this.widziane.size > 600) this.widziane = new Set([...this.widziane].slice(-200));
     this.tematy.get(t)?.(d);
   }
-  obudz() { this.pol.forEach(p => { if (!p.ok) { p.prob = 0; if (!p.ws) p.start(); } else if (p.ws?.readyState !== 1) p.zerwij(p.ws); }); }
-  stop() { this.pol.forEach(p => p.stop()); }
+  obudz() { this.pol.forEach(p => { if (!p.ok) { p.prob = 0; if (!p.ws) p.start(); } else if (p.ws?.readyState !== 1) p.zerwij(p.ws); }); this.wprost?.obudz(); }
+  stop() { this.koniec = true; this.pol.forEach(p => p.stop()); this.wprost?.stop(); }
 }

@@ -1,5 +1,5 @@
 const KOD = 'szpieg-kod-1', OBR = 'szpieg-obrazki-1';
-const PLIKI = ['./', 'css/style.css', 'js/app.js', 'js/hasla.js', 'js/pytania.js', 'js/silnik.js', 'js/siec.js', 'js/pokoj.js', 'js/karta.js', 'js/dzwiek.js', 'lib/qrcode.mjs', 'manifest.webmanifest', 'ikony/rewers.svg', 'ikony/ikona-192.png',
+const PLIKI = ['./', 'css/style.css', 'js/app.js', 'js/hasla.js', 'js/pytania.js', 'js/silnik.js', 'js/siec.js', 'js/pokoj.js', 'js/karta.js', 'js/dzwiek.js', 'lib/qrcode.mjs', 'lib/peerjs.min.js', 'manifest.webmanifest', 'ikony/rewers.svg', 'ikony/ikona-192.png',
   'fonty/shrikhand-latin-400-normal.woff2', 'fonty/shrikhand-latin-ext-400-normal.woff2', 'fonty/rubik-latin-wght-normal.woff2', 'fonty/rubik-latin-ext-wght-normal.woff2'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(KOD).then(c => c.addAll(PLIKI))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('szpieg-') && x !== KOD && x !== OBR).map(x => caches.delete(x)))).then(() => clients.claim())));

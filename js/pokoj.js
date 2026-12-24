@@ -22,8 +22,9 @@ export class Host {
     this.tik = setInterval(() => this.obecnosc(), 3000);
   }
   async uruchom() {
-    this.k = await klucz(this.kod);
-    this.siec.sluchaj(await temat(this.kod), d => { this.kolejka = this.kolejka.then(() => this.odbierz(d)).catch(() => {}); });
+    this.k = await klucz(this.kod); const t = await temat(this.kod);
+    this.siec.bezposrednio(t.replace('/', '-'), true);
+    this.siec.sluchaj(t, d => { this.kolejka = this.kolejka.then(() => this.odbierz(d)).catch(() => {}); });
     this.zmiana();
   }
   async kanal(pid) { return this.klucze[pid] ||= { t: await temat(this.kod + '|' + pid), k: await klucz(this.kod + '|' + pid) }; }
@@ -83,13 +84,14 @@ export class Gosc {
     this.k = await klucz(this.kod); this.t = await temat(this.kod);
     const k2 = await klucz(this.kod + '|' + this.pid);
     this.siec.sluchaj(await temat(this.kod + '|' + this.pid), async d => { try { this.odbierz(await odszyfruj(k2, d)); } catch {} });
+    this.siec.bezposrednio(this.t.replace('/', '-'), false);
     this.hej();
     let i = 0;
     this.tik = setInterval(() => {
       if (this.czeka.length) this.wyslijAkcje();
       if (++i % 3 === 0 || !this.ostatnio) this.hej();
       const cisza = Date.now() - (this.ostatnio || this.start);
-      if (!this.ostatnio && cisza > 14000) return this.stop(this.siec.ok ? 'brak' : 'siec');
+      if (!this.ostatnio && cisza > 20000) return this.stop(this.siec.ok ? 'brak' : 'siec');
       this.naHosta(cisza < 11000);
     }, 1300);
   }

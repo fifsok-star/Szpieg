@@ -13,7 +13,7 @@ Settings → Pages → Source: *Deploy from a branch* → `main`, folder `/ (roo
 - `js/hasla.js` – miejsca i rzeczy (`nazwa|grupa|obrazki`)
 - `js/pytania.js` – pytania, jedno w linii
 - `js/silnik.js` – zasady i punkty
-- `js/siec.js`, `js/pokoj.js` – pokoje online (publiczne serwery MQTT, wiadomości szyfrowane)
+- `js/siec.js`, `js/pokoj.js` – pokoje online (publiczne serwery MQTT i równolegle PeerJS, wiadomości szyfrowane)
 - `js/karta.js` – uchylanie karty
 - `sw.js` – działanie jako aplikacja (PWA)
 
@@ -21,4 +21,4 @@ Bez budowania i bez zależności: po zmianie pliku wystarczy wypchnąć go na `m
 
 ## Licencje
 
-Obrazki: Fluent Emoji (Microsoft, MIT). Czcionki: Shrikhand i Rubik (OFL). Kody QR: qrcode-generator (Kazuhiko Arase, MIT).
+Obrazki: Fluent Emoji (Microsoft, MIT). Czcionki: Shrikhand i Rubik (OFL). Kody QR: qrcode-generator (Kazuhiko Arase, MIT). Połączenia: PeerJS (MIT).
