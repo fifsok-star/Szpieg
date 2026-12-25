@@ -20,10 +20,10 @@ Gra towarzyska na telefony dla 3–16 osób. Wszyscy dostają to samo miejsce al
 Szpieg nie musi czekać. Przed głosowaniem może zaryzykować i odgadnąć hasło.
 
 <p align="center">
-  <img src="opis/ekran-pokoj.webp" width="165" alt="Pokój z kodem i sześcioma graczami">
-  <img src="opis/ekran-karta.webp" width="165" alt="Uchylona karta z hasłem Planetarium">
-  <img src="opis/ekran-pytanie.webp" width="165" alt="Pytanie do gracza: Czy wypada tam przyjść w kapciach?">
-  <img src="opis/ekran-wynik.webp" width="165" alt="Wynik rundy: szpieg złapany">
+  <img src="opis/ekran-pokoj.webp" width="150" alt="Pokój z kodem i sześcioma graczami">
+  <img src="opis/ekran-karta.webp" width="150" alt="Uchylona karta z hasłem Planetarium">
+  <img src="opis/ekran-pytanie.webp" width="150" alt="Pytanie do gracza: Czy wypada tam przyjść w kapciach?">
+  <img src="opis/ekran-wynik.webp" width="150" alt="Wynik rundy: szpieg złapany">
 </p>
 
 ## Punkty
