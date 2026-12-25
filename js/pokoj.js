@@ -32,6 +32,7 @@ export class Host {
   async odbierz(d) {
     const m = await odszyfruj(this.k, d), pid = m.pid;
     if (typeof pid !== 'string' || pid.length < 10) return;
+    if (this.wyszedl) return this.doPid(pid, { blad: 'koniec' }); // pokój właśnie się zamyka
     let p = this.gra.poPid(pid), zm = false;
     if (!p) {
       if (m.t !== 'hej') return;
@@ -73,7 +74,7 @@ export class Host {
     this.naWidok(this.gra.widok(this.ja().id));
   }
   obudz() { const t = Date.now(); this.gra.s.gracze.forEach(p => { this.widziany[p.id] = t; }); this.siec.obudz(); this.zmiana(); }
-  wyjdz() { this.gra.s.gracze.forEach(p => { if (!p.host) this.doPid(p.pid, { blad: 'koniec' }); }); clearInterval(this.tik); clearTimeout(this.start); setTimeout(() => this.siec.stop(), 700); }
+  wyjdz() { this.wyszedl = true; this.gra.s.gracze.forEach(p => { if (!p.host) this.doPid(p.pid, { blad: 'koniec' }); }); clearInterval(this.tik); clearTimeout(this.start); setTimeout(() => this.siec.stop(), 700); }
 }
 
 export class Gosc {

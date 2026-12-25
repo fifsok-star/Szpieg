@@ -150,7 +150,214 @@ Rynek starego miasta|miasto|⛲ 🕊️ 🏘️
 Dach wieżowca|miasto|🏙️ 🚁 🌇
 Tunel|miasto|🚇 💡 🚗
 Przystanek autobusowy|miasto|🚏 ☔ ⌚
-Dworzec kolejowy|miasto|🚉 🧳 🕰️`;
+Dworzec kolejowy|miasto|🚉 🧳 🕰️
+Molo|woda|🌊 🎣 🌅
+Prom|woda|⛴️ 🚗 🌊
+Jacht|woda|⛵ 🥂 🧭
+Rafa koralowa|woda|🪸 🤿 🐠
+Wrak statku|woda|🐙 🚢 🪙
+Kuter rybacki|woda|🐟 🦞 ⚓
+Spływ kajakowy|woda|🛶 🦺 🌊
+Gorące źródła|woda|♨️ 🧖 🪨
+Delfinarium|woda|🐬 👏 🎟️
+Zapora wodna|woda|⚡ 🌊 🏞️
+Zamarznięte jezioro|woda|🧊 ⛸️ 🎣
+Tratwa na oceanie|woda|🪵 🦈 🌊
+Jacuzzi|woda|🫧 🥂 🛁
+Platforma wiertnicza|woda|🛢️ 👷 🌊
+Hawaje|woda|🌺 🏄 🍍
+Bagno|natura|🐊 🐸 🌿
+Lodowiec|natura|🧊 🏔️ 🥶
+Wielki Kanion|natura|🦅 🏜️ 🪨
+Pole kukurydzy|natura|🌽 🚜 🐦
+Pole słoneczników|natura|🌻 ☀️ 🐝
+Pole lawendy|natura|🪻 👒 🐝
+Plantacja herbaty|natura|🍵 🌿 👒
+Szklarnia|natura|🍅 🌱 ☀️
+Grzybobranie|natura|🍄 🧺 🌲
+Bacówka|natura|🐑 🧀 🏔️
+Kurnik|natura|🐔 🥚 🐣
+Obora|natura|🐄 🥛 🪣
+Mrowisko|natura|🐜 👑 🌲
+Bocianie gniazdo|natura|🪺 🐸 ☁️
+Rezerwat pand|natura|🐼 🎋 🎍
+Terrarium|natura|🦎 🐍 🐢
+Motylarnia|natura|🦋 🌺 🌿
+Papugarnia|natura|🦜 🥜 🌴
+Oaza|natura|🌴 🐪 💧
+Laponia|natura|🦌 ❄️ 🎅
+Antarktyda|natura|🐧 🧊 📡
+Park linowy|rozrywka|🪢 🌲 ⛑️
+Park trampolin|rozrywka|🤸 🧦 🎈
+Pole do paintballa|rozrywka|🔫 🎨 🥽
+Tor gokartowy|rozrywka|🏁 🏎️ ⛑️
+Filharmonia|rozrywka|🎼 🎻 👏
+Galeria sztuki|rozrywka|🖼️ 🎨 🧐
+Muzeum figur woskowych|rozrywka|🕯️ 👑 📸
+Gabinet krzywych luster|rozrywka|🪞 😵‍💫 🎪
+Planetarium|rozrywka|🪐 🌌 🔭
+Wyścigi konne|rozrywka|🏇 🏆 👒
+Klub bilardowy|rozrywka|🎱 🍺 🎵
+Turniej szachowy|rozrywka|♟️ ⏱️ 🤔
+Kort tenisowy|rozrywka|🎾 👟 🏆
+Boisko szkolne|rozrywka|⚽ 🥅 👟
+Sala gimnastyczna|rozrywka|🏀 🤸 👟
+Szkoła tańca|rozrywka|🩰 💃 🕺
+Klub jazzowy|rozrywka|🎷 🍸 🎹
+Kabaret|rozrywka|🤣 🎤 🎭
+Pokaz mody|rozrywka|👠 👗 📸
+Pokaz magii|rozrywka|🎩 🐇 🪄
+Maraton|rozrywka|🏃 🏅 💧
+Igrzyska olimpijskie|rozrywka|🏅 🔥 🏟️
+Strzelnica|rozrywka|🎯 🥽 🎧
+Sala zabaw|rozrywka|🛝 🎈 🧦
+Kawiarnia z planszówkami|rozrywka|🎲 ☕ ♟️
+Studio nagrań|rozrywka|🎙️ 🎧 🎚️
+Konwent fantastyki|rozrywka|🧙 👾 📚
+Ścianka wspinaczkowa|rozrywka|🧗 🪢 👟
+Park dinozaurów|rozrywka|🦖 🦕 🌴
+Strefa kibica|rozrywka|📺 ⚽ 🍺
+Kino samochodowe|rozrywka|🚗 🍿 🎬
+Kurs gotowania|rozrywka|👩‍🍳 🥘 📝
+Pracownia ceramiki|rozrywka|🏺 🤲 🎨
+Rodeo|rozrywka|🐂 🤠 👏
+Teleturniej|rozrywka|❓ 💰 🎤
+Casting do talent show|rozrywka|⭐ 🎤 😬
+Helikopter|transport|🚁 ☁️ 🎧
+Statek kosmiczny|transport|🚀 👩‍🚀 🌌
+Baza na Marsie|transport|👨‍🚀 🤖 🪐
+Karetka|transport|🚑 🩺 🚨
+Kamper|transport|🚐 🗺️ 🏕️
+Autokar wycieczkowy|transport|🚌 🧳 🎤
+Kolejka linowa|transport|🚠 🏔️ 🎿
+Tuk-tuk|transport|🛺 🌴 🌶️
+Wagon sypialny|transport|🚂 🛏️ 🌙
+Kokpit samolotu|transport|👨‍✈️ ☁️ 🎛️
+Wieża kontroli lotów|transport|🎧 🛫 🗼
+Korek uliczny|transport|🚦 🚗 😤
+Przejście dla pieszych|transport|🚸 🚶 🚦
+Ścieżka rowerowa|transport|🚲 🔔 🌳
+Przejście graniczne|transport|🛂 🚗 🧳
+Latający spodek|transport|🛸 👽 🌌
+Nauka jazdy|transport|🚗 📝 😰
+Cukiernia|uslugi|🧁 🍰 🎂
+Sushi bar|uslugi|🍣 🥢 🍵
+Budka z kebabem|uslugi|🥙 🔥 🌶️
+Fast food|uslugi|🍔 🍟 🥤
+Chińska restauracja|uslugi|🥡 🥢 🥠
+Pub|uslugi|🍺 🎯 ⚽
+Bar z drinkami|uslugi|🍸 🍹 🧊
+Sklep mięsny|uslugi|🥩 🥓 🔪
+Targ rybny|uslugi|🐟 🦐 🧊
+Sklep obuwniczy|uslugi|👟 👠 📦
+Księgarnia|uslugi|📚 🔖 ☕
+Jubiler|uslugi|💍 💎 ⌚
+Optyk|uslugi|👓 👁️ 🔍
+Sklep muzyczny|uslugi|🎸 🎹 🎻
+Market budowlany|uslugi|🔨 🪜 🧱
+Sklep meblowy|uslugi|🛋️ 🪑 🛏️
+Lumpeks|uslugi|👕 🧥 👖
+Salon sukien ślubnych|uslugi|👰 👗 🪞
+Salon kosmetyczny|uslugi|💅 💄 🧖
+Salon masażu|uslugi|💆 🕯️ 🪨
+Solarium|uslugi|🕶️ ☀️ 🧴
+Studio fotograficzne|uslugi|📸 💡 🖼️
+Szewc|uslugi|👞 🔨 🧵
+Pracownia krawiecka|uslugi|🧵 🪡 👔
+Zegarmistrz|uslugi|🕰️ ⌚ 🔧
+Lombard|uslugi|📺 💍 💵
+Kantor|uslugi|💶 💵 💱
+Kiosk|uslugi|📰 🎫 🍬
+Paczkomat|uslugi|📦 📱 🔢
+Biuro podróży|uslugi|🗺️ ✈️ 🏝️
+Hostel|uslugi|🛏️ 🎒 🔑
+Salon dla psów|uslugi|🐩 ✂️ 🫧
+Schronisko dla zwierząt|uslugi|🐕 🐈 🦴
+Kocia kawiarnia|uslugi|🐈 ☕ 🧶
+Gabinet wróżki|uslugi|🔮 🕯️ 🐈‍⬛
+Gabinet psychologa|uslugi|🧠 🛋️ 📝
+Poczekalnia u lekarza|uslugi|🤧 🩺 📰
+Sanatorium|uslugi|👵 ♨️ 🚶
+Toaleta publiczna|uslugi|🚽 🧻 🪙
+Salon samochodowy|uslugi|🚘 🔑 🤝
+Złomowisko|uslugi|🔩 🚗 🧲
+Porodówka|praca|👶 🏥 🍼
+Punkt krwiodawstwa|praca|🩸 💉 🍫
+Serwerownia|praca|🖥️ 🔌 🥶
+Drukarnia|praca|🖨️ 📰 🎨
+Redakcja gazety|praca|📰 ⌨️ ☕
+Huta szkła|praca|🔥 🏺 🧤
+Kuźnia|praca|🔨 🔥 ⚔️
+Tartak|praca|🪵 🪚 🌲
+Młyn|praca|🌾 ⚙️ 🍞
+Elektrownia jądrowa|praca|☢️ 🏭 ⚡
+Fabryka samochodów|praca|🦾 🚗 🏭
+Mennica|praca|🪙 💵 🔒
+Skarbiec banku|praca|🔐 💰 💎
+Call center|praca|🎧 📞 💻
+Rozmowa o pracę|praca|🤝 👔 📝
+Matura|praca|📝 ⏰ 😰
+Pokój nauczycielski|praca|🍎 ☕ 📚
+Stołówka szkolna|praca|🍲 🥄 🧒
+Akademik|praca|🍜 🎓 🍻
+Wykopaliska|praca|🦴 ⛏️ 🏺
+Stacja meteorologiczna|praca|🌦️ 🌡️ 📡
+Siedziba tajnych służb|praca|🕶️ 🗂️ 💼
+Kuchnia restauracji|praca|👨‍🍳 🔥 🔪
+Lokal wyborczy|praca|🗳️ 📝 🤫
+Salon|dom|🛋️ 📺 🪴
+Pokój nastolatka|dom|🎮 🎧 🧦
+Spiżarnia|dom|🫙 🥔 🧄
+Przedpokój|dom|👟 🔑 🧥
+Wnętrze lodówki|dom|🥛 🧀 🧊
+Pod łóżkiem|dom|👹 🛏️ 🧦
+Wnętrze szafy|dom|👔 🚪 🧦
+Dom seniora|dom|👴 👵 ♟️
+Piaskownica|dom|🪣 🏰 🧒
+Wyspa Wielkanocna|historia|🗿 🌴 🌊
+Skansen|historia|🛖 🐔 🌾
+Warsztat Świętego Mikołaja|historia|🎅 🧸 🎁
+Turniej rycerski|historia|🛡️ ⚔️ 🐎
+Lochy|historia|⛓️ 🐀 🕯️
+Smocza jama|historia|🐉 💎 🔥
+Chatka Baby Jagi|historia|🧙‍♀️ 🍭 🌲
+Obóz jaskiniowców|historia|🦣 🔥 🦴
+Kryjówka superzłoczyńcy|historia|🦹 🌋 🚀
+Atlantyda|historia|🧜‍♀️ 🏛️ 🌊
+Arena gladiatorów|historia|⚔️ 🦁 🏛️
+Kopalnia soli|historia|🧂 ⛏️ 🕯️
+Klasztor|historia|📿 🕯️ 🤫
+Bunkier|historia|🥫 🔦 ☢️
+Blokowisko|miasto|🏢 🅿️ 🌳
+Ciemna uliczka|miasto|🌃 🐈‍⬛ 🗑️
+Kanały pod miastem|miasto|🐀 🔦 💧
+Wieża widokowa|miasto|🔭 🗼 📸
+Nowy Jork|miasto|🗽 🚕 🌆
+Tokio|miasto|🍜 🗼 🌸
+Paryż|miasto|🥐 🎨 🍷
+Wenecja|miasto|🎭 🛶 🍕
+Krupówki w Zakopanem|miasto|🧀 🏔️ 🛷
+Nadmorski deptak|miasto|🍦 🧇 🐚
+Karnawał w Rio|impreza|🪶 💃 🥁
+Obiad u teściowej|impreza|🍲 👵 🥔
+Kulig|impreza|🛷 🐎 ❄️
+Zlot motocyklowy|impreza|🏍️ 🎸 🍖
+Zlot food trucków|impreza|🌮 🚚 🍔
+Dożynki|impreza|🌾 🍞 👒
+Odpust|impreza|🍭 ⛪ 🎈
+Wieczór kawalerski|impreza|🤵 🍻 🎉
+Wieczór panieński|impreza|💅 👰 🥂
+Chrzciny|impreza|👶 ⛪ 🕊️
+Osiemnastka|impreza|🥳 🎂 🍾
+Impreza halloweenowa|impreza|🎃 👻 🍬
+Bal przebierańców|impreza|🦸 👑 🎭
+Kolonie letnie|impreza|🎒 🏕️ 🎶
+Piknik|impreza|🧺 🥪 🌳
+Domówka|impreza|🍕 🥤 🎶
+Parada uliczna|impreza|🎺 🥁 🎉
+Oktoberfest|impreza|🍺 🥨 🪗
+Wigilia firmowa|impreza|🎄 💼 🥂
+Zjazd rodzinny|impreza|👵 📸 🍖`;
 
 const RZECZY_TXT = `
 Parasol|codzienne|☂️
@@ -369,6 +576,12 @@ const parse = (txt, kat) => txt.trim().split('\n').map((l, i) => {
   return { id: kat + i, kat, nazwa, grupa, img: e.trim().split(' ') };
 });
 export const HASLA = { miejsce: parse(MIEJSCA_TXT, 'miejsce'), rzecz: parse(RZECZY_TXT, 'rzecz') };
+// miejsca podziału długich słów na wąskiej liście (miękki łącznik widać tylko przy złamaniu)
+const PODZIAL = Object.fromEntries(`bożo-narodze-niowy przeciw-słoneczne meteoro-logiczna super-złoczyńcy samo-obsługowa oczysz-czalnia obserwa-torium astrono-miczne fotogra-ficzne fotogra-ficzny nauczy-cielski przebie-rańców gospo-darstwo labora-torium słonecz-ników grzybo-branie gimnas-tyczna planszów-kami wspinacz-kowa krwio-dawstwa jaski-niowców hallo-weenowa ortope-dyczne sygnali-zacja wyciecz-kowy telewi-zyjne super-market restau-racja restau-racji samo-chodowy samo-chodowa samo-chodowe samo-chodów kwia-ciarnia zoolo-giczny przed-szkole uniwer-sytet delfi-narium zamar-znięte filhar-monia plane-tarium olim-pijskie tele-turniej kosme-tyczny zegar-mistrz pocze-kalnia serwe-rownia elek-trownia wyko-paliska piaskow-nica wielka-nocna gladia-torów moto-cyklowy osiem-nastka oktober-fest portmo-netka szczo-teczka przepy-chacz narzę-dziami trekkin-gowe pierścio-nek dysko-tekowa dystry-butor kąpie-lisko bota-niczny schro-nisko mia-steczko kręgiel-nia narciar-ski cięża-rówki auto-strada lodziar-nia wetery-narz biblio-teka komisa-riat nawie-dzony stud-niówka harcer-skie przy-stanek auto-busowy wiert-nicza moty-larnia papu-garnia antark-tyda paint-balla strzel-nica fantas-tyki dino-zaurów heli-kopter księgar-nia psycho-loga sanato-rium złomo-wisko nasto-latka przed-pokój bloko-wisko kawaler-ski korek-cyjne miesz-kania donicz-kowa niemow-laka ręka-wiczki desko-rolka inwa-lidzki spado-chron bokser-skie fajer-werki matriosz-ka strzy-kawka`.split(' ').map(w => [w.replaceAll('-', ''), w]));
+export const podziel = nazwa => nazwa.replace(/\p{L}{10,}/gu, w => {
+  let i = 0;
+  return [...(PODZIAL[w.toLocaleLowerCase('pl')] || w)].map(z => z === '-' ? '\u00AD' : w[i++]).join('');
+});
 export const AWATARY = ['🦊','🐸','🐼','🐯','🐨','🦁','🐷','🐵','🐙','🦉','🐧','🦄','🐲','🐰','🐻','🤖','👽','👻','🐱','🐶'];
 export const IKONY = ['🕵️','🏆','🤫','🎉','🔗','🎯','💨','👀','📱','🔇','🔊','👑','🥇','🥈','🥉','🙈'];
 export const plik = e => 'img/' + [...e].map(c => c.codePointAt(0).toString(16).padStart(4,'0')).join('-') + '.webp';

@@ -122,3 +122,6 @@ html,body{overflow:hidden}.pod{min-width:0}.kto{position:relative;z-index:6}
 .gracze .wie .kolo{box-shadow:0 0 0 3px var(--musztarda)}.gracze .wie .kolo::after{content:"!";position:absolute;right:-4px;bottom:-3px;width:19px;height:19px;border-radius:50%;background:var(--musztarda);color:var(--tusz);display:grid;place-items:center;font:800 14px/1 Rubik}.gracze.tlum .wie .kolo::after{font-size:11px}
 .imie{min-width:0}.imie small{display:block;font-size:13.5px;font-weight:500;color:var(--mgla)}
 @media (max-height:640px){.rzad img{width:46px;height:46px}}
+.karta .obrazki{transform:scale(var(--sk,1));transform-origin:50% 0}
+.hasla button{min-width:0}.hasla span{max-width:100%;overflow-wrap:anywhere}
+.hasla,.listaosob{grid-auto-rows:max-content}

@@ -1,4 +1,4 @@
-import { AWATARY, HASLA, IKONY, plik } from './hasla.js';
+import { AWATARY, HASLA, IKONY, plik, podziel } from './hasla.js';
 import { MIN, MAX, MIN_DWOCH, RUNDY } from './silnik.js';
 import { Host, Gosc } from './pokoj.js';
 import { Karta } from './karta.js';
@@ -6,6 +6,8 @@ import * as D from './dzwiek.js';
 
 const app = document.getElementById('app'), $ = (s, e = document) => e.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+// krótkie słowa (w, z, u, o, i, a) nie zostają same na końcu wiersza
+const zlep = s => String(s).replace(/(^|[\s„(])([wzuoia])\s/gi, '$1$2\u00A0');
 const im = (e, k = '') => `<img src="${esc(plik(e))}" alt="" class="${k}" draggable="false">`;
 const MENU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
 const QRIK = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2M20 14v6h-6v-2M18 18h-1"/></svg>';
@@ -22,19 +24,25 @@ const karta = new Karta({
   naZajrzenie: () => { D.graj('karta'); D.wibruj(12); const b = $('[data-a=gotowy]'); if (b) { b.disabled = false; b.textContent = 'Znam swoją kartę'; } },
   naPuszczenie: () => { if (zalegly) { zalegly = false; rysuj(); } }
 });
-const rozmiarNapisu = t => Math.min(15.5, 118 / Math.max(...t.split(' ').map(s => s.length)), t.length > 16 ? 11.5 : 99);
-const awers = (nad, nazwa, img) => `<small>${nad}</small><b style="--fs:${rozmiarNapisu(nazwa).toFixed(1)}">${esc(nazwa)}</b><div class="obrazki">${img.map(e => im(e)).join('')}</div>`;
+const rozmiarNapisu = t => Math.min(15.5, 118 / Math.max(...t.split(' ').map(s => s.length)), t.length > 16 ? 11.5 : t.includes(' ') && t.length > 10 ? 13.5 : 99);
+const awers = (nad, nazwa, img) => `<small>${nad}</small><b style="--fs:${rozmiarNapisu(zlep(nazwa)).toFixed(1)}">${esc(zlep(nazwa))}</b><div class="obrazki">${img.map(e => im(e)).join('')}</div>`;
 let kluczKarty = null;
+// obrazek zmniejsza się przy dłuższej nazwie, żeby cały zmieścił się nad zagięciem karty
+function dopasujObrazki() {
+  const o = karta.przod.querySelector('.obrazki'); if (!o || !karta.h) return;
+  o.style.setProperty('--sk', Math.max(.55, Math.min(1, (.565 * karta.h - o.offsetTop) / (.38 * karta.w))).toFixed(3));
+}
 function wstawKarte() {
   const m = $('.pod', app); if (!m) return;
   if (karta.el.parentNode !== m) { m.append(karta.el); miernik.disconnect(); miernik.observe(m); }
   const r = m.getBoundingClientRect(), h = Math.max(120, Math.min(r.height - 6, (r.width * .86) / .75, 440));
   if (Math.abs(h - (karta.h || 0)) > 1) karta.rozmiar(h * .75, h);
-  if (!w) { kluczKarty = null; karta.zajrzal = false; karta.tresc(awers('Karta uchylona!', 'Tak zajrzysz', ['🤫'])); return; }
+  if (!w) { kluczKarty = null; karta.zajrzal = false; karta.tresc(awers('Karta uchylona!', 'Tak zajrzysz', ['🤫'])); return dopasujObrazki(); }
   const k = w.kod + w.r.klucz;
   if (k !== kluczKarty) { kluczKarty = k; karta.zajrzal = false; karta.podpowiedz = w.faza === 'karty'; }
   const rz = w.r.kat === 'miejsce' ? 'miejsce' : 'rzecz', c = w.r.karta;
   karta.tresc(c.szpieg ? awers(`Reszta widzi ${rz}`, 'Szpieg', ['🕵️']) : awers(w.r.kat === 'miejsce' ? 'Miejsce' : 'Rzecz', c.nazwa, c.img));
+  dopasujObrazki();
 }
 addEventListener('resize', () => { if (!karta.trzymana) wstawKarte(); });
 // karta zawsze dopasowana do wolnego miejsca, także gdy układ zmieni się bez zdarzenia resize (iPhone)
@@ -96,7 +104,7 @@ const E = {
   pytania: () => {
     const r = w.r, kto = G(r.kolej[r.idx]), m = kto.id === w.ja;
     return `${gora(rundaT() + `, kolejka ${r.kolejka}`)}${ludzie(p => p.id === kto.id ? 'teraz' : r.kolej.indexOf(p.id) < r.idx ? 'zrob' : '', r.kolej)}
-    <div class="dymek ${m ? 'moje' : ''}" aria-live="polite"><div class="tytul">${esc(kto.nick)}</div><p>${esc(r.pyt)}</p></div>
+    <div class="dymek ${m ? 'moje' : ''}" aria-live="polite"><div class="tytul">${esc(kto.nick)}</div><p>${esc(zlep(r.pyt))}</p></div>
     ${KARTA}
     ${m ? `<button class="btn" data-a="odp">Już odpowiedziane, dalej</button><button class="link" data-a="inne">Wylosuj inne pytanie</button>`
       : `<p class="srodek">Odpowiada tylko <b>${esc(kto.nick)}</b>. Słuchaj uważnie.</p>${host() ? `<button class="link" data-a="odp">Przejdź do następnej osoby</button>` : ''}`}`;
@@ -125,8 +133,8 @@ const E = {
   zgaduje: () => {
     const k = G(w.r.kto), m = k.id === w.ja, co = w.r.kat;
     return m ? `${gora(rundaT())}<div class="ogl"><h2>Co to za ${co}?</h2><p>Wszyscy już wiedzą, że to Ty. Masz jeden strzał.</p></div>
-      <div class="hasla rosnij przewin" lang="pl">${w.r.lista.map(h => `<button data-a="wyb" data-w="${h.id}" class="${wybor == h.id ? 'wyb' : ''}">${im(h.img[0])}${esc(h.nazwa)}</button>`).join('')}</div>
-      <button class="btn" data-a="haslo" ${wybor ? '' : 'disabled'}>${wybor ? `To ${esc(w.r.lista.find(h => h.id === wybor)?.nazwa.toLocaleLowerCase('pl') || '')}` : `Wybierz ${co}`}</button>`
+      <div class="hasla rosnij przewin" lang="pl">${w.r.lista.map(h => `<button data-a="wyb" data-w="${h.id}" class="${wybor == h.id ? 'wyb' : ''}">${im(h.img[0])}<span>${esc(podziel(zlep(h.nazwa)))}</span></button>`).join('')}</div>
+      <button class="btn" data-a="haslo" ${wybor ? '' : 'disabled'}>${wybor ? `Strzelam: ${esc(w.r.lista.find(h => h.id === wybor)?.nazwa || '')}` : `Wybierz ${co}`}</button>`
       : `${gora(rundaT())}<div class="rosnij"></div><div class="ogl alarm">${im(k.av, 'av')}<h2>${esc(k.nick)} to szpieg!</h2><p>I twierdzi, że wie, co to za ${co}. Nic nie podpowiadajcie.</p></div>${KARTA}`;
   },
   wynik: () => {
@@ -248,7 +256,7 @@ const zamknij = () => { $('.tlo video')?.pause(); $('.tlo')?.remove(); };
 let pasT;
 function pasek(t) { clearTimeout(pasT); $('.pasek')?.remove(); if (t) { const p = document.createElement('div'); p.className = 'pasek'; p.setAttribute('role', 'status'); p.textContent = t; document.body.append(p); } }
 function toast(t) { pasek(t); pasT = setTimeout(stanSieci, 2600); }
-const ZASADY = `<h2>Jak grać</h2><button class="btn jasny" data-a="film"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.500 3.640A1 1 0 0 0 7 4.500z"/></svg>Obejrzyj film (1 min)</button><ol><li>Każdy zagląda do swojej karty. Wszyscy widzą to samo miejsce lub tę samą rzecz. Szpieg widzi tylko, że jest szpiegiem.</li><li>Gra losuje pytania. Widzą je wszyscy, ale odpowiada na głos tylko wskazana osoba. Odpowiadaj prawdziwie, ale nie zdradzaj za dużo.</li><li>Gdy każdy odpowie na jedno pytanie, wybierasz: „wiem, kto jest szpiegiem” albo „grajmy dalej”. Wiedzieć może kilka osób naraz.</li><li>Gdy wszyscy się zdecydują, ci, którzy wiedzą, głosują po cichu, a gra odkrywa głosy razem. Szpieg może odgadnąć hasło tylko przed głosowaniem. Jeśli nikt nie wie, rusza kolejna kolejka.</li><li>Po rundzie każdy klika „Gotowe”. Gdy klikną wszyscy, po 5 sekundach rusza następna.</li><li>Host ustawia liczbę rund i szpiegów. Dwóch szpiegów można wybrać od 5 osób.</li></ol><h2 style="font-size:24px">Punkty</h2><ul><li>Trafny głos: +1 dla Ciebie. Szpieg traci 1 punkt, nieważne, ile osób go wskazało.</li><li>Pudło: −1 dla Ciebie. Jeśli nikt nie trafi, szpieg dostaje +1.</li><li>Po głosowaniu wszyscy widzą, kto był szpiegiem.</li><li>Szpieg odgaduje hasło: +2. Nie trafia: −1.</li><li>Dwóch szpiegów: nie wiedzą o sobie. Gdy jeden wpadnie, runda trwa, aż wpadnie drugi albo odgadnie hasło. Choć jedno pudło też kończy rundę, a +1 dostaje każdy nieodkryty szpieg.</li></ul>`;
+const ZASADY = `<h2>Jak grać</h2><button class="btn jasny" data-a="film"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.500 3.640A1 1 0 0 0 7 4.500z"/></svg>Obejrzyj film (1,5 min)</button><ol><li>Każdy zagląda do swojej karty. Wszyscy widzą to samo miejsce lub tę samą rzecz. Szpieg widzi tylko, że jest szpiegiem.</li><li>Gra losuje pytania. Widzą je wszyscy, ale odpowiada na głos tylko wskazana osoba. Odpowiadaj prawdziwie, ale nie zdradzaj za dużo.</li><li>Gdy każdy odpowie na jedno pytanie, wybierasz: „wiem, kto jest szpiegiem” albo „grajmy dalej”. Wiedzieć może kilka osób naraz.</li><li>Gdy wszyscy się zdecydują, ci, którzy wiedzą, głosują po cichu, a gra odkrywa głosy razem. Szpieg może odgadnąć hasło tylko przed głosowaniem. Jeśli nikt nie wie, rusza kolejna kolejka.</li><li>Po rundzie każdy klika „Gotowe”. Gdy klikną wszyscy, po 5 sekundach rusza następna.</li><li>Host ustawia liczbę rund i szpiegów. Dwóch szpiegów można wybrać od 5 osób.</li></ol><h2 style="font-size:24px">Punkty</h2><ul><li>Trafny głos: +1 dla Ciebie. Szpieg traci 1 punkt, nieważne, ile osób go wskazało.</li><li>Pudło: −1 dla Ciebie. Jeśli nikt nie trafi, szpieg dostaje +1.</li><li>Po głosowaniu wszyscy widzą, kto był szpiegiem.</li><li>Szpieg odgaduje hasło: +2. Nie trafia: −1.</li><li>Dwóch szpiegów: nie wiedzą o sobie. Gdy jeden wpadnie, runda trwa, aż wpadnie drugi albo odgadnie hasło. Choć jedno pudło też kończy rundę, a +1 dostaje każdy nieodkryty szpieg.</li></ul>`;
 function menu() {
   const H = host(), gra = !['lobby', 'koniec', 'wynik'].includes(w.faza);
   arkusz(`<h2>Pokój ${esc(w.kod)}</h2>
@@ -267,10 +275,17 @@ const zainstalowana = () => navigator.standalone === true || matchMedia('(displa
 const system = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? 'ios' : 'android';
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); zacheta = e; if ($('.instal')) instalacja('android'); });
 addEventListener('appinstalled', () => { zacheta = null; zamknij(); toast('Gra zainstalowana. Szukaj ikony z okiem.'); if (ekran === 'start') rysuj(); });
-const UDOST = '<svg class="wtekscie" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 6.5L12 3l4 3.5M7 10H5v11h14V10h-2"/></svg>';
+const znak = d => `<svg class="wtekscie" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const UDOST = znak('M12 15V3M8 6.5L12 3l4 3.5M7 10H5v11h14V10h-2'), KRESKI = znak('M4 7h16M4 12h16M4 17h16'), KROPKI = znak('M5 12h.01M12 12h.01M19 12h.01').replace('2.2', '4');
+// Safari chowa „Udostępnij” w różnych miejscach, zależnie od wersji
+const SAFARI = /iPhone|iPad|iPod/.test(navigator.userAgent) ? +(navigator.userAgent.match(/Version\/(\d+)/)?.[1] || 0) : 0;
+const GDZIE = SAFARI > 26 ? `Stuknij menu ${KRESKI} z lewej strony adresu, a w nim <b>Udostępnij</b> ${UDOST}.`
+  : SAFARI === 26 ? `Stuknij trzy kropki ${KROPKI} obok adresu, a potem <b>Udostępnij</b> ${UDOST}.`
+  : SAFARI ? `Stuknij <b>Udostępnij</b> ${UDOST} na pasku przeglądarki.`
+  : `Stuknij <b>Udostępnij</b> ${UDOST}. Nie ma tej ikony? Jest w menu ${KRESKI} z lewej strony adresu albo pod trzema kropkami ${KROPKI}.`;
 const KROKI = {
-  ios: `<ol><li>Otwórz tę stronę w <b>Safari</b>.</li><li>Stuknij <b>Udostępnij</b> ${UDOST}. Jeśli nie widzisz tej ikony, stuknij najpierw trzy kropki.</li><li>Przewiń listę i wybierz <b>Do ekranu początkowego</b>.</li><li>Stuknij <b>Dodaj</b>.</li></ol>`,
-  android: `<ol><li>Otwórz tę stronę w <b>Chrome</b>.</li><li>Stuknij <b>trzy kropki</b> w prawym górnym rogu.</li><li>Wybierz <b>Dodaj do ekranu głównego</b> albo <b>Zainstaluj aplikację</b>.</li><li>Potwierdź: <b>Zainstaluj</b>.</li></ol>`
+  ios: `<ol><li>Otwórz tę stronę w\u00A0<b>Safari</b>.</li><li>${GDZIE}${SAFARI > 25 ? ' Jeśli ta ikona jest od razu na pasku, stuknij ją.' : ''}</li><li>Przewiń listę i wybierz <b>Do ekranu głównego</b>.</li><li>Stuknij <b>Dodaj</b>.</li></ol>`,
+  android: `<ol><li>Otwórz tę stronę w\u00A0<b>Chrome</b>.</li><li>Stuknij <b>trzy kropki</b> w prawym górnym rogu.</li><li>Wybierz <b>Zainstaluj i utwórz skrót</b>. W\u00A0starszym Chrome: <b>Dodaj do ekranu głównego</b>.</li><li>Potwierdź: <b>Zainstaluj</b>.</li></ol>`
 };
 function instalacja(s) {
   arkusz(`<div class="instal"><h2>Zainstaluj grę</h2>
@@ -310,7 +325,7 @@ const A = {
   wskaz: () => wybor && akcja({ typ: 'wskaz', cel: +wybor }), haslo: () => wybor && akcja({ typ: 'haslo', h: wybor }), cofnij: () => akcja({ typ: 'cofnij' }),
   dalej: () => akcja({ typ: 'dalej', runda: w.runda }), bezczekania: () => akcja({ typ: 'bezczekania' }), lobby: () => { zamknij(); akcja({ typ: 'lobby' }); }, pomin: () => { zamknij(); akcja({ typ: 'pomin' }); },
   film: () => {
-    arkusz('<video class="film" src="wideo/prezentacja.mp4?v=3" poster="wideo/okladka.webp" controls playsinline preload="none" aria-label="Prezentacja gry"></video><button class="link" data-a="zasady">Wróć do zasad</button>');
+    arkusz('<video class="film" src="wideo/prezentacja.mp4?v=4" poster="wideo/okladka.webp" controls playsinline preload="none" aria-label="Prezentacja gry"></video><button class="link" data-a="zasady">Wróć do zasad</button>');
     const v = $('.film');
     v.addEventListener('error', () => { if (v.isConnected) toast('Nie udało się wczytać filmu. Sprawdź internet.'); });
     v.play().catch(() => {}); // gdy telefon nie pozwoli, zostaje przycisk odtwarzania

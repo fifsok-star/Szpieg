@@ -1,42 +1,59 @@
-# Szpieg
+<p align="center">
+  <a href="https://fifsok-star.github.io/Szpieg/"><img src="opis/baner.webp" width="100%" alt="Szpieg. Wszyscy znają hasło. Oprócz jednej osoby."></a>
+</p>
 
-Gra towarzyska na telefony, 3–16 osób. Wszyscy widzą to samo miejsce lub rzecz, a jedna osoba tylko napis „Szpieg”.
+Gra towarzyska na telefony dla 3–16 osób. Wszyscy dostają to samo miejsce albo tę samą rzecz, a jedna osoba widzi tylko napis „Szpieg”. Gra zadaje pytania, Wy odpowiadacie na głos i szukacie kogoś, kto tylko udaje, że wie, o czym mowa.
 
-**Graj:** https://fifsok-star.github.io/Szpieg/
+<p align="center">
+  <b><a href="https://fifsok-star.github.io/Szpieg/">Zagraj</a></b>
+  &nbsp;&nbsp;|&nbsp;&nbsp;
+  <b><a href="https://fifsok-star.github.io/Szpieg/wideo/prezentacja.mp4">Obejrzyj film</a></b>
+</p>
 
-[Film z przykładową rozgrywką (1 min)](https://fifsok-star.github.io/Szpieg/wideo/prezentacja.mp4)
+## Jak się gra
 
-## Instalacja na telefonie
+1. **Zbierzcie się w pokoju.** Jedna osoba go tworzy i pokazuje kod QR albo wysyła link.
+2. **Zajrzyjcie do kart.** Kartę uchyla się palcem, żeby sąsiad nic nie zobaczył. Hasło można podejrzeć ponownie w każdej chwili.
+3. **Odpowiadajcie.** Gra losuje pytanie i osobę. Pytanie widzą wszyscy, ale odpowiada tylko ta jedna. Szczerze, lecz tak, żeby nie pomóc szpiegowi.
+4. **Wskażcie szpiega.** Gdy każdy odpowie na jedno pytanie, głosują ci, którzy już wiedzą. Gra odkrywa wszystkie głosy naraz.
 
-**iPhone, iPad (Safari)**
+Szpieg nie musi czekać. Przed głosowaniem może zaryzykować i odgadnąć hasło.
 
-1. Otwórz stronę gry w Safari.
-2. Stuknij Udostępnij (jeśli nie widać ikony, najpierw trzy kropki).
-3. Wybierz „Do ekranu początkowego”, potem „Dodaj”.
+<p align="center">
+  <img src="opis/ekran-pokoj.webp" width="165" alt="Pokój z kodem i sześcioma graczami">
+  <img src="opis/ekran-karta.webp" width="165" alt="Uchylona karta z hasłem Planetarium">
+  <img src="opis/ekran-pytanie.webp" width="165" alt="Pytanie do gracza: Czy wypada tam przyjść w kapciach?">
+  <img src="opis/ekran-wynik.webp" width="165" alt="Wynik rundy: szpieg złapany">
+</p>
 
-**Android (Chrome)**
+## Punkty
 
-1. Otwórz stronę gry w Chrome.
-2. Stuknij trzy kropki w prawym górnym rogu.
-3. Wybierz „Dodaj do ekranu głównego” albo „Zainstaluj aplikację” i potwierdź.
+| Co się stało | Punkty |
+| --- | --- |
+| Trafiasz szpiega | +1 dla Ciebie, −1 dla szpiega |
+| Pudłujesz | −1 dla Ciebie |
+| Głosujący nie trafiają | +1 dla szpiega |
+| Szpieg odgaduje hasło | +2 dla szpiega |
+| Szpieg źle zgaduje | −1 dla szpiega |
 
-W Messengerze lub WhatsAppie najpierw otwórz link w przeglądarce. Te same kroki są w grze pod „Zainstaluj grę”.
+## Co jest w grze
 
-## Włączenie strony
+- **568 haseł:** 358 miejsc i 210 rzeczy, od sauny po bazę na Marsie.
+- **1054 pytania**, które nie zdradzają hasła od razu i nie wracają, dopóki nie przejdzie cała pula.
+- **Jeden szpieg albo dwóch.** Dwóch można wybrać od 5 osób i nie wiedzą o sobie nawzajem.
+- **Tyle rund, ile chcecie:** 3, 5, 8 albo tyle, ilu graczy.
+- **iPhone i Android, bez zakładania konta.** Przycisk „Zainstaluj grę” pokazuje, jak dodać ją do ekranu głównego jak zwykłą aplikację.
 
-Settings → Pages → Source: *Deploy from a branch* → `main`, folder `/ (root)` → Save.
+## Film
 
-## Pliki
+<p align="center">
+  <a href="https://fifsok-star.github.io/Szpieg/wideo/prezentacja.mp4"><img src="opis/film.webp" width="280" alt="Fragment filmu: uchylanie kart, pytanie, głosowanie i wynik"></a>
+  <br>
+  <a href="https://fifsok-star.github.io/Szpieg/wideo/prezentacja.mp4">Cały film z dźwiękiem (1,5 min)</a>
+</p>
 
-- `js/hasla.js` – miejsca i rzeczy (`nazwa|grupa|obrazki`)
-- `js/pytania.js` – pytania, jedno w linii
-- `js/silnik.js` – zasady i punkty
-- `js/siec.js`, `js/pokoj.js` – pokoje online (publiczne serwery MQTT i równolegle PeerJS, wiadomości szyfrowane)
-- `js/karta.js` – uchylanie karty
-- `sw.js` – działanie jako aplikacja (PWA)
+## Twórca
 
-Bez budowania i bez zależności: po zmianie pliku wystarczy wypchnąć go na `main`.
+[**fifsok-star**](https://github.com/fifsok-star)
 
-## Licencje
-
-Obrazki: Fluent Emoji (Microsoft, MIT). Czcionki: Shrikhand i Rubik (OFL). Kody QR: qrcode-generator (Kazuhiko Arase, MIT). Połączenia: PeerJS (MIT).
+<sub>Autorzy użytych grafik, czcionek i bibliotek: <a href="LICENCJE.md">LICENCJE.md</a></sub>
