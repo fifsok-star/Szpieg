@@ -255,6 +255,7 @@ function naWidok(v) {
   if (ekran !== v.faza) ekran = v.faza;
   if (pokoj instanceof Gosc) zapiszGoscia();
   if (v.r?.wynik?.odlicz) { if (!koniecOdl) { koniecOdl = Date.now() + 5000; ostSek = 0; } } else koniecOdl = 0;
+  if ($('.ustawki') && v.faza === 'lobby') A.ustawienia();
   rysuj(); tykaj(); czuwaj(); werdykt(v, poprz);
 }
 /* ---------- wynik głosowania na cały ekran ---------- */
@@ -392,9 +393,14 @@ const A = {
       <h3>Ile rund</h3>${seg('rundy', RUNDY.map(r => [r, r || 'Tyle co osób']), w.ileRund)}
       <h3>Ilu szpiegów</h3>${seg('szpiegow', [[1, '1 szpieg'], [2, '2 szpiegów', n < MIN_DWOCH]], dwoch() ? 2 : 1)}
       <p class="cicho">${n < MIN_DWOCH ? 'Dwóch szpiegów można wybrać od 5 osób.' : 'Dwaj szpiedzy nie wiedzą o sobie nawzajem.'}</p>`, stary = $('.ustawki');
-    if (stary) stary.innerHTML = t; else arkusz(`<div class="ustawki">${t}</div>`); // zmiana bez ponownego wysuwania
+    if (!stary) return arkusz(`<div class="ustawki">${t}</div>`);
+    // otwarty panel: zmieniają się tylko zaznaczenia, przyciski zostają pod palcem
+    const nowy = document.createElement('div'); nowy.innerHTML = t;
+    const N = nowy.querySelectorAll('button');
+    stary.querySelectorAll('button').forEach((b, i) => { b.setAttribute('aria-pressed', N[i].getAttribute('aria-pressed')); b.disabled = N[i].disabled; });
+    stary.lastElementChild.textContent = nowy.lastElementChild.textContent;
   },
-  kategoria: d => { if (w.kategorie.length === 1 && w.kategorie[0] === d.v) return toast('Zostaw chociaż jedną kategorię.'); akcja({ typ: 'kategoria', kat: d.v }); A.ustawienia(); }, rundy: d => { akcja({ typ: 'rundy', ile: +d.v }); A.ustawienia(); }, szpiegow: d => { akcja({ typ: 'szpiegow', ile: +d.v }); A.ustawienia(); }, start: () => akcja({ typ: 'start' }), gotowy: () => akcja({ typ: 'gotowy' }),
+  kategoria: d => { if (w.kategorie.length === 1 && w.kategorie[0] === d.v) return toast('Zostaw chociaż jedną kategorię.'); akcja({ typ: 'kategoria', kat: d.v }); }, rundy: d => { akcja({ typ: 'rundy', ile: +d.v }); }, szpiegow: d => { akcja({ typ: 'szpiegow', ile: +d.v }); }, start: () => akcja({ typ: 'start' }), gotowy: () => akcja({ typ: 'gotowy' }),
   odp: () => akcja({ typ: 'odp', nr: w.r.nrPyt }), inne: () => akcja({ typ: 'inne', nr: w.r.nrPyt }), pas: () => akcja({ typ: 'pas', k: w.r.kolejka }),
   wiem: () => { if (w.r.karta.szpieg) arkusz(`<h2>Na pewno wiesz?</h2><p>Masz jeden strzał. Potem wszyscy zobaczą, że to Ty. Trafisz: +2 punkty. Nie trafisz: −1.</p><button class="btn" data-a="wiem2">Tak, zgaduję</button>`); else akcja({ typ: 'wiem' }); },
   wiem2: () => { zamknij(); akcja({ typ: 'wiem' }); },
