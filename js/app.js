@@ -125,7 +125,7 @@ const E = {
   },
   decyzja: () => {
     const r = w.r, pas = r.pas.includes(w.ja), wie = r.wiedza.includes(w.ja), szp = r.karta.szpieg, jaw = r.jawni.includes(w.ja), x = r.wpadka;
-    const pud = x ? `<div class="ogl alarm"><h2>${esc(G(x.szpieg).nick)} to szpieg!</h2><p>${x.typ === 'zlapany' ? `${x.trafili.length > 1 ? 'Trafiają' : 'Trafia'}: <b>${spis(x.trafili.map(G))}</b>.` : `Strzał: <b>${esc(x.strzal.nazwa)}</b>. To nie to.`} Drugi szpieg wciąż się ukrywa.</p></div>` : `<div class="ogl"><h2>Czas na decyzję</h2><p>Kto już wie, ten zagłosuje. Nikt nie zobaczy, co klikasz.</p></div>`;
+    const pud = x ? `<div class="ogl alarm"><h2>${esc(G(x.szpieg).nick)} to szpieg!</h2><p>${x.typ === 'zlapany' ? `${x.trafili.length > 1 ? 'Trafiają' : 'Trafia'}: <b>${spis(x.trafili.map(G))}</b>.` : `Strzał: <b>${esc(x.strzal.nazwa)}</b>. To nie to.`} Pozostał jeszcze jeden szpieg.</p></div>` : `<div class="ogl"><h2>Czas na decyzję</h2><p>Kto już wie, ten zagłosuje. Nikt nie zobaczy, co klikasz.</p></div>`;
     const czek = w.gracze.filter(p => p.on && !r.pas.includes(p.id) && !r.wiedza.includes(p.id) && !r.jawni.includes(p.id));
     const czekamy = `<p class="srodek czekaj">Czekamy: ${imiona(czek)}</p>`;
     return `${gora(rundaT() + `, kolejka ${r.kolejka}`)}${ludzie(p => r.jawni.includes(p.id) ? 'jawny' : r.pas.includes(p.id) || r.wiedza.includes(p.id) ? 'zrob' : '')}
@@ -154,7 +154,7 @@ const E = {
     const x = w.r.wynik, S = x.szpiedzy.map(G), k = G(x.kto), dw = w.r.ilu === 2, GL = x.glosy || [], tr = GL.filter(g => g.ok).map(g => G(g.kto)), pu = GL.filter(g => !g.ok).map(g => G(g.kto));
     const tresc = `<span class="glosy">${tr.length ? `<span class="traf">Dobrze: ${spis(tr)}</span>` : ''}${pu.length ? `<span class="pud">Źle: ${spis(pu)}</span>` : ''}</span>`;
     const uc = x.szpiedzy.filter(i => !w.r.jawni.includes(i)).map(G);
-    const [t, o] = { zlapany: [uc.length ? `${spis(uc)} ucieka!` : dw ? 'Szpiedzy złapani!' : 'Szpieg złapany!', tresc], zgadl: ['Szpieg wygrywa!', `${esc(k.nick)} odgaduje hasło.`],
+    const [t, o] = { zlapany: [uc.length ? `${spis(uc)} ucieka!` : dw ? 'Obaj szpiedzy złapani!' : 'Szpieg złapany!', tresc], zgadl: ['Szpieg wygrywa!', `${esc(k.nick)} odgaduje hasło.`],
       niezgadl: [dw ? 'Obaj szpiedzy wpadli!' : 'Szpieg wpadł!', `Strzał: ${esc(x.strzal?.nazwa || '')}. Nie tym razem.`], pudlo: [`${S.length > 1 ? 'Szpiedzy to' : 'Szpieg to'} ${S.map(p => esc(p.nick)).join(' i ')}!`, tresc], pominieta: ['Runda przerwana', 'Nikt nie dostaje punktów.'] }[x.typ];
     const L = [...w.gracze].sort((a, b) => b.pkt - a.pkt), ost = x.ostatnia, got = x.dalej.includes(w.ja), brak = w.gracze.filter(p => p.on && !x.dalej.includes(p.id));
     return `${gora(rundaT())}<div class="ogl alarm"><h2>${t}</h2><p>${o}</p></div>
@@ -258,10 +258,10 @@ function naWidok(v) {
   rysuj(); tykaj(); czuwaj(); werdykt(v, poprz);
 }
 /* ---------- wynik głosowania na cały ekran ---------- */
-function pelnyEkran(tekst, osoby, dobrze, przez = []) {
+function pelnyEkran(tekst, osoby, dobrze, przez = [], dopisek = '') {
   $('.pelny')?.remove();
   const e = document.createElement('div'); e.className = 'pelny ' + (dobrze === null ? 'nikt' : dobrze ? 'dobrze' : 'zle'); e.setAttribute('role', 'status');
-  e.innerHTML = `<div class="kto2">${osoby.map(p => `<span>${im(p.av)}</span>`).join('')}</div><p>${esc(osoby.map(p => p.nick).join(' i '))}</p><h2 style="--dl:${Math.max(tekst.length > 24 ? 11 : 8, ...tekst.split(' ').map(x => x.length))}">${esc(tekst)}</h2>${przez.length ? `<p class="przez">Przez: ${spis(przez)}</p>` : ''}`;
+  e.innerHTML = `<div class="kto2">${osoby.map(p => `<span>${im(p.av)}</span>`).join('')}</div><p>${esc(osoby.map(p => p.nick).join(' i '))}</p><h2 style="--dl:${Math.max(tekst.length > 24 ? 11 : 8, ...tekst.split(' ').map(x => x.length))}">${esc(tekst)}</h2>${dopisek ? `<p class="dopisek">${esc(dopisek)}</p>` : ''}${przez.length ? `<p class="przez">Przez: ${spis(przez)}</p>` : ''}`;
   document.body.append(e); e.addEventListener('pointerdown', () => e.remove());
   setTimeout(() => { e.classList.add('znika'); setTimeout(() => e.remove(), 220); }, 1900);
 }
@@ -273,10 +273,10 @@ function werdykt(v, p) {
     if (x.typ === 'zgadl') return pelnyEkran('Szpieg odgadł hasło!', [g(x.kto)], false);
     if (x.typ === 'pudlo') return pelnyEkran(dw ? 'Szpiedzy niezłapani!' : 'Szpieg niezłapany!', S, false);
     if (wolni.length) return pelnyEkran('Jeden szpieg uciekł!', wolni, false);
-    return pelnyEkran(x.typ === 'zlapany' ? (dw ? 'Szpiedzy złapani!' : 'Szpieg złapany!') : 'Szpieg wpadł!', x.typ === 'niezgadl' ? [g(x.kto) || S[0]] : S, true, (x.glosy || []).filter(q => q.ok).map(q => g(q.kto)).filter(Boolean));
+    return pelnyEkran(x.typ === 'zlapany' ? (dw ? 'Obaj szpiedzy złapani!' : 'Szpieg złapany!') : dw ? 'Obaj szpiedzy wpadli!' : 'Szpieg wpadł!', S, true, x.typ === 'zlapany' ? (x.lapali || (x.glosy || []).filter(q => q.ok).map(q => q.kto)).map(g).filter(Boolean) : []);
   }
   if (v.faza === 'pytania' && ['decyzja', 'glosowanie'].includes(p.faza)) return pelnyEkran(v.r.kolejka > 2 ? 'W dalszym ciągu nikt nie wie!' : 'Jeszcze nikt nie wie!', [{ av: '🕵️', nick: 'Wszyscy odpowiedzieli' }], null);
-  if (v.faza !== 'wynik' && v.r.jawni.length > p.r.jawni.length && v.r.wpadka) pelnyEkran('Jeden szpieg wpadł!', [g(v.r.wpadka.szpieg)], true, (v.r.wpadka.trafili || []).map(g).filter(Boolean));
+  if (v.faza !== 'wynik' && v.r.jawni.length > p.r.jawni.length && v.r.wpadka) pelnyEkran(v.r.wpadka.typ === 'zlapany' ? 'Szpieg złapany!' : 'Szpieg wpadł!', [g(v.r.wpadka.szpieg)], true, (v.r.wpadka.trafili || []).map(g).filter(Boolean), 'Pozostał jeszcze jeden!');
 }
 // odliczanie do kolejnej rundy
 let koniecOdl = 0, ostSek = 0;

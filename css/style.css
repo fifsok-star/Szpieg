@@ -153,3 +153,5 @@ html,body{overflow:hidden}.pod{min-width:0}
 .pelny .przez{font-weight:600;font-size:min(6.4vw,28px);margin-top:0;max-width:560px}
 @media (max-height:480px){.pelny .przez{font-size:19px}}
 .pelny.nikt{background:var(--musztarda);color:var(--tusz)}
+.pelny .dopisek{margin-top:0;padding:8px 20px;border-radius:18px;background:var(--tusz);color:var(--papier);font-size:min(6.6vw,30px)}
+@media (max-height:480px){.pelny .dopisek{font-size:20px;padding:4px 14px}}

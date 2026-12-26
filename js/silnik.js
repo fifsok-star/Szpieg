@@ -168,6 +168,7 @@ export class Silnik {
     const s = this.s, r = s.r;
     const glosy = Object.entries(r.glosy).map(([k, cel]) => ({ kto: +k, cel, ok: r.szpiedzy.includes(cel) }));
     glosy.forEach(g => this.punkty(g.kto, g.ok ? 1 : -1));
+    r.lapali = [...new Set([...(r.lapali || []), ...glosy.filter(g => g.ok).map(g => g.kto)])]; // przy dwóch szpiegach zbiera się z obu głosowań
     const zlapani = [...new Set(glosy.filter(g => g.ok).map(g => g.cel))];
     zlapani.forEach(id => { this.punkty(id, -1); r.jawni.push(id); });
     const pudla = glosy.some(g => !g.ok), ukryci = this.ukryci();
@@ -191,7 +192,7 @@ export class Silnik {
   wynik(typ, kto, strzal = null, cel = null, glosy = []) {
     const s = this.s, r = s.r;
     if (typ === 'zgadl') this.punkty(kto, 2);
-    r.wynik = { typ, kto, strzal, cel, glosy, zm: r.zm };
+    r.wynik = { typ, kto, strzal, cel, glosy, lapali: r.lapali || [], zm: r.zm };
     r.dalej = []; r.odlicz = false;
     s.faza = 'wynik';
   }
