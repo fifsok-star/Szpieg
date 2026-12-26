@@ -1082,5 +1082,5 @@ export const AWATARY_GRUPY = {
 };
 export const AWATARY = Object.values(AWATARY_GRUPY).flat();
 export const losowyAwatar = zajete => { const W = AWATARY_GRUPY['Zwierzęta'].filter(a => !zajete.includes(a)); return W[Math.floor(Math.random() * W.length)]; };
-export const IKONY = ['👈','🕵️','🏆','🤫','🎉','🔗','🎯','💨','👀','📱','🔇','🔊','👑','🥇','🥈','🥉','🙈'];
+export const IKONY = ['🕵️','🏆','🤫','🎉','🔗','🎯','💨','👀','📱','🔇','🔊','👑','🥇','🥈','🥉','🙈'];
 export const plik = e => 'img/' + [...e].map(c => c.codePointAt(0).toString(16).padStart(4,'0')).join('-') + '.webp';

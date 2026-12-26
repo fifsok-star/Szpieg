@@ -89,7 +89,8 @@ const E = {
     <h1 class="logo">Szpieg</h1>
     ${KARTA}
     ${blad ? `<div class="blad" role="alert">${esc(blad)}</div>` : ''}
-    <div class="kto"><button class="ja olowek" data-a="awatar" aria-label="Ustaw awatar">${im(ja.av)}</button><div class="obok"><input class="pole" id="nick" maxlength="14" placeholder="Twój nick" autocomplete="off" enterkeyhint="done" value="${esc(ja.nick)}" aria-label="Twój nick"><button class="ustawaw" data-a="awatar">${im('👈')}Ustaw awatar</button></div></div>
+    <button class="ustawaw" data-a="awatar"><span class="ja olowek">${im(ja.av)}</span>Ustaw awatar</button>
+    <input class="pole nick" id="nick" maxlength="14" placeholder="Twój nick" autocomplete="off" enterkeyhint="done" value="${esc(ja.nick)}" aria-label="Twój nick">
     ${kodZLinku.length === 4 ? `<button class="btn" data-a="dolacz" data-kod="${kodZLinku}">Dołącz do pokoju ${kodZLinku}</button><button class="link" data-a="bezlinku">Inny pokój</button>`
       : `<button class="btn" data-a="stworz">Stwórz pokój</button><button class="btn jasny" data-a="mamkod">Mam kod pokoju</button>`}
     ${powrot()}<div class="linki"><button class="link" data-a="zasady">Jak grać</button>${zainstalowana() ? '' : '<button class="link" data-a="instalacja">Zainstaluj grę</button>'}</div>`,
@@ -384,7 +385,7 @@ const A = {
   wskaz: () => wybor && akcja({ typ: 'wskaz', cel: +wybor }), haslo: () => wybor && akcja({ typ: 'haslo', h: wybor }), cofnij: () => akcja({ typ: 'cofnij' }),
   dalej: () => akcja({ typ: 'dalej', runda: w.runda }), bezczekania: () => akcja({ typ: 'bezczekania' }), lobby: () => { zamknij(); akcja({ typ: 'lobby' }); }, pomin: () => { zamknij(); akcja({ typ: 'pomin' }); },
   film: () => {
-    arkusz('<video class="film" src="wideo/prezentacja.mp4?v=5" poster="wideo/okladka.webp" controls playsinline preload="none" aria-label="Prezentacja gry"></video><button class="link" data-a="zasady">Wróć do zasad</button>');
+    arkusz('<video class="film" src="wideo/prezentacja.mp4?v=6" poster="wideo/okladka.webp" controls playsinline preload="none" aria-label="Prezentacja gry"></video><button class="link" data-a="zasady">Wróć do zasad</button>');
     const v = $('.film');
     v.addEventListener('error', () => { if (v.isConnected) toast('Nie udało się wczytać filmu. Sprawdź internet.'); });
     v.play().catch(() => {}); // gdy telefon nie pozwoli, zostaje przycisk odtwarzania

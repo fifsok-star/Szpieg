@@ -47,9 +47,9 @@ h2{font-size:clamp(28px,8.4vw,38px)}
 .pole{width:100%;height:58px;border-radius:18px;border:3px solid var(--tusz);background:var(--papier);color:var(--tusz);padding:0 18px;font-weight:600;font-size:19px;user-select:text;-webkit-user-select:text;flex:none}
 .pole::placeholder{color:#5B8088;font-weight:500}
 .pole.kod{text-align:center;font:400 34px Shrikhand;letter-spacing:.22em;text-transform:uppercase}
-.kto{display:flex;gap:12px;flex:none}.kto .ja{width:94px;height:94px;border-radius:24px;background:var(--papier);display:grid;place-items:center;flex:none;border:3px solid var(--tusz);position:relative}.kto .ja img{width:66px;height:66px}
-.kto .obok{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:space-between}.ustawaw{display:flex;align-items:center;align-self:flex-start;gap:8px;min-height:36px;padding:0 10px 0 0;font-weight:600;font-size:16px;color:var(--musztarda)}.ustawaw img{width:25px;height:25px}
-.olowek::after{content:"";position:absolute;right:-6px;bottom:-5px;width:24px;height:24px;border-radius:50%;background:var(--musztarda) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23062A33' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 19l1-4.5L15.5 5a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L9.5 18z'/%3E%3C/svg%3E") center/15px no-repeat;box-shadow:0 0 0 3px var(--stol)}.kto .olowek::after{width:30px;height:30px;background-size:18px}
+.ustawaw{display:flex;align-items:center;align-self:center;gap:16px;flex:none;padding:6px 24px 6px 6px;border-radius:26px;background:#07424e;font-weight:700;font-size:18px;position:relative;z-index:6}
+.ustawaw .ja{width:68px;height:68px;border-radius:21px;background:var(--papier);display:grid;place-items:center;position:relative}.ustawaw .ja img{width:52px;height:52px}.pole.nick{text-align:center;font-weight:700;font-size:21px;position:relative;z-index:6}.pole.nick::placeholder{font-weight:700}
+.olowek::after{content:"";position:absolute;right:-6px;bottom:-5px;width:24px;height:24px;border-radius:50%;background:var(--musztarda) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23062A33' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 19l1-4.5L15.5 5a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L9.5 18z'/%3E%3C/svg%3E") center/15px no-repeat;box-shadow:0 0 0 3px var(--stol)}
 .wybor{flex:0 1 auto!important;min-height:0;display:grid;gap:10px;margin:0 -4px;padding:4px}.wybor h3+.awatary{margin-bottom:10px}.arkusz .wybor h3{margin:0}
 .awatary{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px}.awatary button:disabled{opacity:.25;cursor:default}.awatary button{padding:0;aspect-ratio:1;border-radius:16px;background:#0a4653;display:grid;place-items:center;border:3px solid transparent}.awatary button.wyb{border-color:var(--musztarda);background:var(--papier)}.awatary img{width:80%}
 .blad{background:var(--papier);color:#A3113A;border-radius:14px;padding:10px 14px;font-weight:600;text-align:center;font-size:16px}
@@ -107,7 +107,7 @@ h2{font-size:clamp(28px,8.4vw,38px)}
 .krec{width:64px;height:64px;margin:auto;border-radius:50%;border:7px solid #ffffff30;border-top-color:var(--musztarda);animation:krec 1s linear infinite}@keyframes krec{to{transform:rotate(1turn)}}
 @media (max-height:640px){#app{gap:8px;padding-bottom:calc(env(safe-area-inset-bottom) + 10px)}.logo{font-size:60px}.dymek{padding:12px 16px 14px}.dymek .tytul{font-size:28px}.dymek p{font-size:19px}.ogl .av{width:70px;height:70px}.btn{min-height:52px}.kodpokoju span{height:62px;width:52px;font-size:36px}.miejsca{gap:12px 6px}.kolo{width:50px;height:50px}.kolo img{width:37px;height:37px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}.konfetti{display:none}.krec{animation-duration:2s!important}}
-.para .btn{flex:1 1 0;width:auto;min-width:0}.para .btn:last-child:not(:first-child){flex:0 0 62px}.kto .pole{min-width:0}
+.para .btn{flex:1 1 0;width:auto;min-width:0}.para .btn:last-child:not(:first-child){flex:0 0 62px}
 .gracze .teraz .kolo{margin-bottom:5px}.btn{position:relative;z-index:6}.kodpokoju{margin-bottom:8px;flex:none}
 .gracze:has(.osoba:nth-child(7)){gap:4px}.gracze:has(.osoba:nth-child(7)) .kolo{width:34px;height:34px}.gracze:has(.osoba:nth-child(7)) .kolo img{width:25px;height:25px}.gracze:has(.osoba:nth-child(7)) .osoba{font-size:11px}
 .linki{display:flex;justify-content:center;gap:8px;flex:none}.instal{display:grid;gap:14px}.tryb.dwa{grid-template-columns:1fr 1fr}.wtekscie{width:22px;height:22px;display:inline-block;vertical-align:-5px}
@@ -117,9 +117,9 @@ h2{font-size:clamp(28px,8.4vw,38px)}
 .arkusz h3{font-size:16px;font-weight:600;margin-bottom:-5px}.tryb button:disabled{opacity:.4}.dwoje{display:flex;justify-content:center}.dwoje img+img{margin-left:-14px}
 .gracze .jawny .kolo{opacity:.55}.gracze .jawny .kolo::after{content:"";position:absolute;right:-6px;bottom:-5px;width:24px;height:24px;background:url(../img/1f575-fe0f.webp) center/contain no-repeat}
 .licznik{flex:none;font-size:16px}.licznik b{color:var(--musztarda)}
-html,body{overflow:hidden}.pod{min-width:0}.kto{position:relative;z-index:6}
+html,body{overflow:hidden}.pod{min-width:0}
 .klawiatura #app{height:var(--okno-h);transform:translateY(var(--okno-y));padding-bottom:12px}
-.klawiatura .pod>*,.klawiatura .linki,.klawiatura .ustawaw{display:none}.klawiatura .kto .ja{width:58px;height:58px;border-radius:18px}.klawiatura .kto .ja img{width:42px;height:42px}.klawiatura .kto .olowek::after{width:22px;height:22px;background-size:14px}.klawiatura .logo{font-size:54px}
+.klawiatura .pod>*,.klawiatura .linki,.klawiatura .ustawaw{display:none}.klawiatura .logo{font-size:54px}
 .klawiatura .tlo{top:var(--okno-y);bottom:auto;height:var(--okno-h)}.klawiatura .arkusz{max-height:100%;padding-bottom:16px}
 .odlicz{display:flex;align-items:center;justify-content:center;gap:16px;flex:none;min-height:64px;font-weight:600;font-size:19px}.odlicz b{font:400 58px/1 Shrikhand;color:var(--musztarda);min-width:48px;text-align:center}.odlicz .puls{animation:puls .35s ease-out}@keyframes puls{from{transform:scale(1.6)}}
 .czekaj{min-height:58px;display:grid;place-content:center;flex:none}
@@ -139,4 +139,5 @@ html,body{overflow:hidden}.pod{min-width:0}.kto{position:relative;z-index:6}
 .kateg [aria-pressed=true]{background:var(--papier);color:var(--tusz)}.kateg [aria-pressed=true] img{opacity:1}.kateg [aria-pressed=true] small{color:#3E6B74}.kateg [aria-pressed=true] i{box-shadow:none;background:var(--mieta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23062A33' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 10.5l3 3 6-7'/%3E%3C/svg%3E") center/cover}
 @media (max-width:389px){.kateg button{gap:7px;padding:6px 9px}.kateg img{width:28px;height:28px}.kateg i{width:22px;height:22px}}
 @media (max-width:345px){.kateg{gap:6px}.kateg button{font-size:14.5px;gap:6px;padding:6px 7px}.kateg img{width:25px;height:25px}.kateg i{width:20px;height:20px}}
-@media (max-height:640px){.kto .ja{width:82px;height:82px}.kto .ja img{width:58px;height:58px}.kto .pole{height:52px}.ustawaw{min-height:30px}}
+@media (max-height:640px){.ustawaw .ja{width:54px;height:54px;border-radius:17px}.ustawaw .ja img{width:42px;height:42px}.ustawaw{border-radius:22px}.pole.nick{height:52px}}
+@media (max-height:430px){.logo{font-size:40px}.ustawaw .ja{width:44px;height:44px}.ustawaw .ja img{width:34px;height:34px}}
