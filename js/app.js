@@ -125,7 +125,7 @@ const E = {
   },
   decyzja: () => {
     const r = w.r, pas = r.pas.includes(w.ja), wie = r.wiedza.includes(w.ja), szp = r.karta.szpieg, jaw = r.jawni.includes(w.ja), x = r.wpadka;
-    const pud = x ? `<div class="ogl alarm"><h2>${esc(G(x.szpieg).nick)} to szpieg!</h2><p>${x.typ === 'zlapany' ? `${x.trafili.length > 1 ? 'Trafiają' : 'Trafia'}: <b>${spis(x.trafili.map(G))}</b>.` : `Strzał: <b>${esc(x.strzal.nazwa)}</b>. To nie to.`} Drugi szpieg wciąż się ukrywa.</p></div>` : `<div class="ogl"><h2>Wszyscy odpowiedzieli</h2><p>Kto już wie, ten zagłosuje. Nikt nie zobaczy, co klikasz.</p></div>`;
+    const pud = x ? `<div class="ogl alarm"><h2>${esc(G(x.szpieg).nick)} to szpieg!</h2><p>${x.typ === 'zlapany' ? `${x.trafili.length > 1 ? 'Trafiają' : 'Trafia'}: <b>${spis(x.trafili.map(G))}</b>.` : `Strzał: <b>${esc(x.strzal.nazwa)}</b>. To nie to.`} Drugi szpieg wciąż się ukrywa.</p></div>` : pas || wie ? `<div class="ogl"><h2>Decyzja zapisana</h2><p>Głosowanie ruszy, gdy zdecydują się wszyscy.</p></div>` : `<div class="ogl"><h2>Czas na decyzję</h2><p>Kto już wie, ten zagłosuje. Nikt nie zobaczy, co klikasz.</p></div>`;
     const czek = w.gracze.filter(p => p.on && !r.pas.includes(p.id) && !r.wiedza.includes(p.id) && !r.jawni.includes(p.id));
     const czekamy = `<p class="srodek czekaj">Czekamy: ${imiona(czek)}</p>`;
     return `${gora(rundaT() + `, kolejka ${r.kolejka}`)}${ludzie(p => r.jawni.includes(p.id) ? 'jawny' : r.pas.includes(p.id) || r.wiedza.includes(p.id) ? 'zrob' : '')}
@@ -135,11 +135,11 @@ const E = {
   },
   glosowanie: () => {
     const r = w.r, m = r.wiedza.includes(w.ja), odd = r.oddali.includes(w.ja);
-    if (m && !odd) return `${gora(rundaT())}<div class="ogl"><h2>Kto jest szpiegiem?</h2><p>Trafisz: +1. Pudło: −1. Głosy odkryjemy razem.</p></div>
+    if (m && !odd) return `${gora(rundaT())}<div class="ogl"><h2>Kto jest szpiegiem?</h2><p>Wszyscy odpowiedzieli. Trafisz:&nbsp;+1. Pudło:&nbsp;−1.</p></div>
       <div class="listaosob rosnij przewin">${w.gracze.filter(p => p.id !== w.ja && !r.jawni.includes(p.id)).map(p => `<button data-a="wyb" data-w="${p.id}" class="${wybor == p.id ? 'wyb' : ''}">${im(p.av)}${esc(p.nick)}</button>`).join('')}</div>
       <button class="btn" data-a="wskaz" ${wybor ? '' : 'disabled'}>${wybor ? `Szpieg to ${esc(G(+wybor).nick)}` : 'Wybierz osobę'}</button><button class="link" data-a="cofnij">Jednak nie wiem</button>`;
     return `${gora(rundaT())}${ludzie(p => r.jawni.includes(p.id) ? 'jawny' : '')}
-      <div class="ogl alarm"><h2>${m ? 'Głos oddany' : `${wieKto(ileWie(r))} kto jest szpiegiem!`}</h2><p>${m ? 'Nikt nie widzi, na kogo.' : 'Głosują po cichu. Zachowaj kamienną twarz.'}</p></div>${KARTA}
+      <div class="ogl alarm"><h2>${m ? 'Głos oddany' : `${wieKto(ileWie(r))} kto jest szpiegiem!`}</h2><p>${m ? 'Nikt nie widzi, na kogo.' : 'Wszyscy odpowiedzieli. Trwa ciche głosowanie, zachowaj kamienną twarz.'}</p></div>${KARTA}
       <p class="srodek czekaj">Oddane głosy: ${r.ileOddalo ?? r.oddali.length} z ${ileWie(r)}</p>`;
   },
   zgaduje: () => {
@@ -250,6 +250,7 @@ function naWidok(v) {
   }
   if (v.faza === 'lobby' && v.gracze.find(p => p.id === v.ja)?.host && wszyscyGotowi(v) && !wszyscyGotowi(poprz)) { D.graj('ty'); D.wibruj([40, 50, 40]); }
   if (v.faza === 'lobby' && poprz && poprz.faza !== 'lobby' && !host()) toast('Nowa gra. Potwierdź gotowość.');
+  if (v.faza === 'pytania' && poprz?.faza === 'decyzja') toast('Wszyscy odpowiedzieli. Nikt jeszcze nie wie, gramy dalej.');
   if (v.faza === 'glosowanie' && wybor && !v.gracze.some(p => p.id == wybor)) wybor = null;
   if (v.faza === 'pytania' && v.r.kolej[v.r.idx] === v.ja && (poprz?.r?.nrPyt !== v.r.nrPyt || poprz?.faza !== 'pytania')) { D.graj('ty'); D.wibruj([40, 50, 40]); }
   if (ekran !== v.faza) ekran = v.faza;
@@ -402,7 +403,7 @@ const A = {
   wskaz: () => wybor && akcja({ typ: 'wskaz', cel: +wybor }), haslo: () => wybor && akcja({ typ: 'haslo', h: wybor }), cofnij: () => akcja({ typ: 'cofnij' }),
   dalej: () => akcja({ typ: 'dalej', runda: w.runda }), bezczekania: () => akcja({ typ: 'bezczekania' }), lobby: () => { zamknij(); akcja({ typ: 'lobby' }); }, pomin: () => { zamknij(); akcja({ typ: 'pomin' }); },
   film: () => {
-    arkusz('<video class="film" src="wideo/prezentacja.mp4?v=9" poster="wideo/okladka.webp" controls playsinline preload="none" aria-label="Prezentacja gry"></video><button class="link" data-a="zasady">Wróć do zasad</button>');
+    arkusz('<video class="film" src="wideo/prezentacja.mp4?v=10" poster="wideo/okladka.webp" controls playsinline preload="none" aria-label="Prezentacja gry"></video><button class="link" data-a="zasady">Wróć do zasad</button>');
     const v = $('.film');
     v.addEventListener('error', () => { if (v.isConnected) toast('Nie udało się wczytać filmu. Sprawdź internet.'); });
     v.play().catch(() => {}); // gdy telefon nie pozwoli, zostaje przycisk odtwarzania
