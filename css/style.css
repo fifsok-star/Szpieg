@@ -148,3 +148,5 @@ html,body{overflow:hidden}.pod{min-width:0}
 @keyframes pelnyon{from{opacity:0}}@keyframes pelnybum{from{transform:scale(1.7) rotate(-4deg);opacity:0}}
 .pelny p{font-weight:700;font-size:min(8.5vw,38px);line-height:1.15;margin-top:-10px;max-width:100%;overflow-wrap:anywhere}
 @media (max-height:480px){.pelny{gap:16px}.pelny .kto2 span{width:32vh}.pelny .kto2 span+span{margin-left:-8vh}.pelny p{font-size:24px;margin:0}.pelny h2{font-size:42px}}
+.glosy{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.glosy>span{padding:5px 14px;border-radius:14px;font-weight:700;line-height:1.25}.glosy .traf{background:var(--mieta);color:var(--tusz)}.glosy .pud{background:var(--malina);color:#fff}
+.wiersz small.traf{color:var(--mieta);opacity:1}.wiersz small.pud{color:#FF9DB2;opacity:1}

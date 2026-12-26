@@ -2,7 +2,8 @@
 import { HASLA, AWATARY, KATEGORIE, BAZOWE, losowyAwatar } from './hasla.js';
 import { PYTANIA } from './pytania.js';
 
-export const WERSJA = 3; // zmień, gdy zmienią się listy haseł: gość z inną wersją dostanie krótką listę od hosta
+export const WERSJA = 4; // rośnie, gdy zmienia się to, co host wysyła gościom
+const LISTY = 3; // od tej wersji listy haseł są takie jak teraz; starszy gość dostaje krótką listę od hosta
 export const MAX = 16, MIN = 3, LISTA = 24, MIN_DWOCH = 5, RUNDY = [3, 5, 8, 0]; // 0 = tyle rund, ilu graczy
 const Z_GOTOWOSCIA = 3; // gość ze starszą grą nie ma przycisku gotowości, więc go nie blokujemy
 const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
@@ -225,7 +226,7 @@ export class Silnik {
         if (F !== 'decyzja' || r.jawni.includes(id)) return false;
         if (r.szpiedzy.includes(id)) {
           r.kto = id; r.wpadka = null; r.info = null;
-          r.lista = p.host || p.wer === WERSJA ? null : this.krotkaLista();
+          r.lista = p.host || p.wer >= LISTY ? null : this.krotkaLista();
           s.faza = 'zgaduje';
         } else {
           if (r.wiedza.includes(id)) return false;
@@ -274,8 +275,12 @@ export class Silnik {
       gracze: s.gracze.map(p => ({ id: p.id, nick: p.nick, av: p.av, pkt: p.pkt, on: p.on, host: p.host, ...(s.faza === 'lobby' && { got: this.gotowy(p) }) })) };
     if (!r || !p) return v;
     const szp = r.szpiedzy.includes(id), pok = h => { const { nazwa, img } = HASLA[r.kat].find(x => x.id === h); return { id: h, nazwa, img }; };
+    // nikt nie dostaje imion tych, którzy wiedzą: przy 4 z 5 osób od razu byłoby widać szpiega
+    // liczba dopiero w głosowaniu, bo wcześniej rosłaby w chwili czyjegoś kliknięcia
+    const ja = L => L.filter(x => x === id), glos = s.faza === 'glosowanie', stary = !p.host && !(p.wer >= 4);
     v.r = { klucz: s.runda + ':' + r.haslo.length + ':' + s.uzyteHasla.length, kat: r.kat, info: r.info, gotowi: r.gotowi, kolej: r.kolej, idx: r.idx, kolejka: r.kolejka,
-      pyt: r.pyt, nrPyt: r.nrPyt, pas: r.pas, wiedza: r.wiedza, oddali: Object.keys(r.glosy).map(Number), kto: r.kto, ilu: r.ilu || 1, jawni: r.jawni,
+      pyt: r.pyt, nrPyt: r.nrPyt, pas: r.pas.concat(r.wiedza.filter(x => x !== id)).sort((a, b) => a - b), ileWie: glos ? r.wiedza.length : 0, ileOddalo: Object.keys(r.glosy).length,
+      wiedza: stary && glos ? [...ja(r.wiedza), ...r.wiedza.filter(x => x !== id).map((_, i) => -1 - i)] : ja(r.wiedza), oddali: ja(Object.keys(r.glosy).map(Number)), kto: r.kto === id ? id : null, ilu: r.ilu || 1, jawni: r.jawni,
       wpadka: r.wpadka && { ...r.wpadka, strzal: r.wpadka.strzal && pok(r.wpadka.strzal) } };
     if (s.faza !== 'koniec') v.r.karta = szp ? { szpieg: true } : pok(r.haslo);
     if (s.faza === 'zgaduje' && r.kto === id && r.lista) v.r.lista = r.lista.map(pok);

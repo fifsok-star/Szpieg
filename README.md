@@ -15,7 +15,7 @@ Gra towarzyska na telefony dla 3–16 osób. Wszyscy dostają to samo hasło, na
 1. **Zbierzcie się w pokoju.** Jedna osoba go tworzy i pokazuje kod QR albo wysyła link. Każdy wybiera awatar i potwierdza gotowość, a host rozdaje karty. Od tej chwili pokój jest zamknięty: wrócić mogą tylko ci, których rozłączyło.
 2. **Zajrzyjcie do kart.** Kartę uchyla się palcem, żeby sąsiad nic nie zobaczył. Hasło można podejrzeć ponownie w każdej chwili.
 3. **Odpowiadajcie.** Gra losuje pytanie i osobę. Pytanie widzą wszyscy, ale odpowiada tylko ta jedna. Szczerze, lecz tak, żeby nie pomóc szpiegowi.
-4. **Wskażcie szpiega.** Gdy każdy odpowie na jedno pytanie, głosują ci, którzy już wiedzą. Gra odkrywa wszystkie głosy naraz.
+4. **Wskażcie szpiega.** Gdy każdy odpowie na jedno pytanie, głosują ci, którzy już wiedzą. Widać tylko, ile jest takich osób, bez imion. Gra odkrywa wszystkie głosy naraz.
 
 Szpieg nie musi czekać. Przed głosowaniem może zaryzykować: wpisuje początek nazwy i wybiera hasło z pełnej listy. Ma jeden strzał.
 
