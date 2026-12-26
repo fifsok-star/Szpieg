@@ -43,7 +43,7 @@ Szpieg nie musi czekać. Przed głosowaniem może zaryzykować: wpisuje począte
 - **Jeden szpieg albo dwóch.** Dwóch można wybrać od 5 osób i nie wiedzą o sobie nawzajem.
 - **120 awatarów** do wyboru.
 - **Tyle rund, ile chcecie:** 3, 5, 8 albo tyle, ilu graczy.
-- **iPhone i Android, bez zakładania konta.** Przycisk „Zainstaluj grę” pokazuje, jak dodać ją do ekranu głównego jak zwykłą aplikację.
+- **iPhone i Android, bez zakładania konta.**
 
 ## Film
 
