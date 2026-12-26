@@ -148,7 +148,8 @@ const E = {
       <div class="szukacz">${LUPA}<input class="pole" id="szukaj" maxlength="30" placeholder="Zacznij pisać nazwę" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" aria-label="Szukaj na liście" aria-controls="lista"><button data-a="czysc" aria-label="Wyczyść" hidden>${IKS}</button></div>
       <div class="lista rosnij przewin" id="lista"></div>
       <button class="btn" data-a="haslo" disabled>Wybierz ${co}</button>`
-      : `${gora(rundaT())}<div class="rosnij"></div><div class="ogl alarm">${im('🕵️', 'av')}<h2>Szpieg wie, co to za ${co}!</h2><p>Właśnie zgaduje. Za chwilę zobaczycie, kto to.</p></div>${KARTA}`;
+      : `${gora(rundaT())}${ludzie(p => w.r.jawni.includes(p.id) ? 'jawny' : '')}<div class="ogl alarm"><h2>Szpieg wie, co to za ${co}!</h2><p>Właśnie zgaduje. Za chwilę zobaczycie, kto&nbsp;to.</p></div>${KARTA}
+      <p class="srodek czekaj">Czekamy na strzał szpiega</p>`;
   },
   wynik: () => {
     const x = w.r.wynik, S = x.szpiedzy.map(G), k = G(x.kto), dw = w.r.ilu === 2, GL = x.glosy || [], tr = GL.filter(g => g.ok).map(g => G(g.kto)), pu = GL.filter(g => !g.ok).map(g => G(g.kto));
