@@ -261,7 +261,7 @@ function naWidok(v) {
 function pelnyEkran(tekst, osoby, dobrze, przez = []) {
   $('.pelny')?.remove();
   const e = document.createElement('div'); e.className = 'pelny ' + (dobrze === null ? 'nikt' : dobrze ? 'dobrze' : 'zle'); e.setAttribute('role', 'status');
-  e.innerHTML = `<div class="kto2">${osoby.map(p => `<span>${im(p.av)}</span>`).join('')}</div><p>${esc(osoby.map(p => p.nick).join(' i '))}</p><h2 style="--dl:${Math.max(8, ...tekst.split(' ').map(x => x.length))}">${esc(tekst)}</h2>${przez.length ? `<p class="przez">Przez: ${spis(przez)}</p>` : ''}`;
+  e.innerHTML = `<div class="kto2">${osoby.map(p => `<span>${im(p.av)}</span>`).join('')}</div><p>${esc(osoby.map(p => p.nick).join(' i '))}</p><h2 style="--dl:${Math.max(tekst.length > 24 ? 11 : 8, ...tekst.split(' ').map(x => x.length))}">${esc(tekst)}</h2>${przez.length ? `<p class="przez">Przez: ${spis(przez)}</p>` : ''}`;
   document.body.append(e); e.addEventListener('pointerdown', () => e.remove());
   setTimeout(() => { e.classList.add('znika'); setTimeout(() => e.remove(), 220); }, 1900);
 }
