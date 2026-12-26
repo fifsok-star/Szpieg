@@ -53,6 +53,9 @@ function wstawKarte() {
 }
 addEventListener('resize', () => { if (!karta.trzymana) wstawKarte(); });
 // karta zawsze dopasowana do wolnego miejsca, także gdy układ zmieni się bez zdarzenia resize (iPhone)
+// zainstalowana na iPhonie: gdy strona nie sięga dołu ekranu, nie trzeba dodatkowego odstępu na kreskę iOS
+const luka = () => document.documentElement.classList.toggle('luka', navigator.standalone === true && innerHeight > innerWidth && screen.height - innerHeight > 40);
+luka(); addEventListener('resize', luka);
 const miernik = new ResizeObserver(() => { if (!karta.trzymana) wstawKarte(); });
 // klawiatura: układ mieści się nad nią, zamiast przesuwać całą stronę
 const okno = window.visualViewport;

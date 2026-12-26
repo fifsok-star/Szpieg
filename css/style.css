@@ -5,7 +5,7 @@
 :root{--stol:#0B5361;--lampa:#1A8391;--glebia:#073B46;--tusz:#062A33;--papier:#F3FBFA;--musztarda:#FFBE2E;--malina:#E8355F;--mieta:#8FE3C8;--mgla:#B9DDE0}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overscroll-behavior:none}
-body{font:500 17px/1.4 Rubik,system-ui,sans-serif;color:var(--papier);background:radial-gradient(120% 62% at 50% 40%,var(--lampa),var(--stol) 60%,var(--glebia)) fixed,var(--stol);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{font:500 17px/1.4 Rubik,system-ui,sans-serif;color:var(--papier);background:radial-gradient(120% 62% at 50% 40%,var(--lampa),var(--stol) 60%,var(--glebia));user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 button,input{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;touch-action:manipulation}
 img{display:block;-webkit-user-drag:none;pointer-events:none}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
@@ -156,3 +156,7 @@ html,body{overflow:hidden}.pod{min-width:0}
 .pelny .dopisek{margin-top:0;padding:8px 20px;border-radius:18px;background:var(--tusz);color:var(--papier);font-size:min(6.6vw,30px)}
 @media (max-height:480px){.pelny .dopisek{font-size:20px;padding:4px 14px}}
 .kateg button:active,.tryb button:not(:disabled):active{transform:scale(.96)}.kateg button,.tryb button{transition:transform .1s}
+/* iPhone, gra z ekranu głównego: strona bywa niższa od ekranu o górny pasek (błąd WebKit 313800). Resztę wypełnia tło html, więc ma ten sam kolor co dół gry. */
+html{background:var(--glebia)}html:has(.pelny.dobrze){background:var(--mieta)}html:has(.pelny.zle){background:var(--malina)}html:has(.pelny.nikt){background:var(--musztarda)}html:has(.tlo){background:var(--stol)}
+.pelny.dobrze{box-shadow:0 100px 0 var(--mieta)}.pelny.zle{box-shadow:0 100px 0 var(--malina)}.pelny.nikt{box-shadow:0 100px 0 var(--musztarda)}.arkusz{box-shadow:0 100px 0 var(--stol)}
+.luka #app{padding-bottom:10px}.luka .arkusz{padding-bottom:8px}
