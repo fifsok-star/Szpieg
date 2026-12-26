@@ -89,8 +89,7 @@ const E = {
     <h1 class="logo">Szpieg</h1>
     ${KARTA}
     ${blad ? `<div class="blad" role="alert">${esc(blad)}</div>` : ''}
-    <button class="ustawaw" data-a="awatar"><span class="ja olowek">${im(ja.av)}</span>Ustaw awatar</button>
-    <input class="pole nick" id="nick" maxlength="14" placeholder="Twój nick" autocomplete="off" enterkeyhint="done" value="${esc(ja.nick)}" aria-label="Twój nick">
+    <div class="kto"><button class="ja olowek" data-a="awatar" aria-label="Zmień awatar">${im(ja.av)}</button><input class="pole nick" id="nick" maxlength="14" placeholder="Twój nick" autocomplete="off" enterkeyhint="done" value="${esc(ja.nick)}" aria-label="Twój nick"></div>
     ${kodZLinku.length === 4 ? `<button class="btn" data-a="dolacz" data-kod="${kodZLinku}">Dołącz do pokoju ${kodZLinku}</button><button class="link" data-a="bezlinku">Inny pokój</button>`
       : `<button class="btn" data-a="stworz">Stwórz pokój</button><button class="btn jasny" data-a="mamkod">Mam kod pokoju</button>`}
     ${powrot()}<div class="linki"><button class="link" data-a="zasady">Jak grać</button>${zainstalowana() ? '' : '<button class="link" data-a="instalacja">Zainstaluj grę</button>'}</div>`,
