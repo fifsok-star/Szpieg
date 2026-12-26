@@ -250,7 +250,6 @@ function naWidok(v) {
   }
   if (v.faza === 'lobby' && v.gracze.find(p => p.id === v.ja)?.host && wszyscyGotowi(v) && !wszyscyGotowi(poprz)) { D.graj('ty'); D.wibruj([40, 50, 40]); }
   if (v.faza === 'lobby' && poprz && poprz.faza !== 'lobby' && !host()) toast('Nowa gra. Potwierdź gotowość.');
-  if (v.faza === 'pytania' && poprz?.faza === 'decyzja') toast('Wszyscy odpowiedzieli. Nikt jeszcze nie wie, gramy dalej.');
   if (v.faza === 'glosowanie' && wybor && !v.gracze.some(p => p.id == wybor)) wybor = null;
   if (v.faza === 'pytania' && v.r.kolej[v.r.idx] === v.ja && (poprz?.r?.nrPyt !== v.r.nrPyt || poprz?.faza !== 'pytania')) { D.graj('ty'); D.wibruj([40, 50, 40]); }
   if (ekran !== v.faza) ekran = v.faza;
@@ -261,7 +260,7 @@ function naWidok(v) {
 /* ---------- wynik głosowania na cały ekran ---------- */
 function pelnyEkran(tekst, osoby, dobrze, przez = []) {
   $('.pelny')?.remove();
-  const e = document.createElement('div'); e.className = 'pelny ' + (dobrze ? 'dobrze' : 'zle'); e.setAttribute('role', 'status');
+  const e = document.createElement('div'); e.className = 'pelny ' + (dobrze === null ? 'nikt' : dobrze ? 'dobrze' : 'zle'); e.setAttribute('role', 'status');
   e.innerHTML = `<div class="kto2">${osoby.map(p => `<span>${im(p.av)}</span>`).join('')}</div><p>${esc(osoby.map(p => p.nick).join(' i '))}</p><h2 style="--dl:${Math.max(8, ...tekst.split(' ').map(x => x.length))}">${esc(tekst)}</h2>${przez.length ? `<p class="przez">Przez: ${spis(przez)}</p>` : ''}`;
   document.body.append(e); e.addEventListener('pointerdown', () => e.remove());
   setTimeout(() => { e.classList.add('znika'); setTimeout(() => e.remove(), 220); }, 1900);
@@ -276,6 +275,7 @@ function werdykt(v, p) {
     if (wolni.length) return pelnyEkran('Jeden szpieg uciekł!', wolni, false);
     return pelnyEkran(x.typ === 'zlapany' ? (dw ? 'Szpiedzy złapani!' : 'Szpieg złapany!') : 'Szpieg wpadł!', x.typ === 'niezgadl' ? [g(x.kto) || S[0]] : S, true, (x.glosy || []).filter(q => q.ok).map(q => g(q.kto)).filter(Boolean));
   }
+  if (v.faza === 'pytania' && ['decyzja', 'glosowanie'].includes(p.faza)) return pelnyEkran(v.r.kolejka > 2 ? 'W dalszym ciągu nikt nie wie!' : 'Jeszcze nikt nie wie!', [{ av: '🕵️', nick: 'Wszyscy odpowiedzieli' }], null);
   if (v.faza !== 'wynik' && v.r.jawni.length > p.r.jawni.length && v.r.wpadka) pelnyEkran('Jeden szpieg wpadł!', [g(v.r.wpadka.szpieg)], true, (v.r.wpadka.trafili || []).map(g).filter(Boolean));
 }
 // odliczanie do kolejnej rundy
