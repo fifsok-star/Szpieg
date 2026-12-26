@@ -42,6 +42,7 @@ export class Host {
     }
     if (!p.on) { p.on = true; zm = true; }
     this.widziany[p.id] = Date.now();
+    if (m.t === 'hej') p.wer = m.wer || 1;
     if (m.t === 'akcja' && m.n > p.n) {
       p.n = m.n;
       if (['tryb', 'rundy', 'szpiegow', 'start', 'bezczekania', 'pomin', 'wyrzuc', 'lobby'].includes(m.a?.typ)) return;
@@ -100,7 +101,7 @@ export class Gosc {
     }, 1300);
   }
   async pub(o) { if (this.t) this.siec.wyslij(this.t, await szyfruj(this.k, { pid: this.pid, ...o })); }
-  hej() { return this.pub({ t: 'hej', nick: this.nick, av: this.av, byl: this.byl }); }
+  hej() { return this.pub({ t: 'hej', nick: this.nick, av: this.av, byl: this.byl, wer: 2 }); }
   odbierz(m) {
     if (this.koniec) return;
     if (m.blad) return this.stop(m.blad);

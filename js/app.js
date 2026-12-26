@@ -1,4 +1,5 @@
-import { AWATARY, HASLA, IKONY, plik, podziel } from './hasla.js';
+import { AWATARY, HASLA, IKONY, plik } from './hasla.js';
+import { szukaj } from './szukaj.js';
 import { MIN, MAX, MIN_DWOCH, RUNDY } from './silnik.js';
 import { Host, Gosc } from './pokoj.js';
 import { Karta } from './karta.js';
@@ -10,10 +11,11 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const zlep = s => String(s).replace(/(^|[\s„(])([wzuoia])\s/gi, '$1$2\u00A0');
 const im = (e, k = '') => `<img src="${esc(plik(e))}" alt="" class="${k}" draggable="false">`;
 const MENU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+const LUPA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM15.5 15.5L20 20"/></svg>', IKS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
 const QRIK = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2M20 14v6h-6v-2M18 18h-1"/></svg>';
 const czytaj = (m, k) => { try { return JSON.parse(m.getItem(k)); } catch { return null; } };
 
-let pokoj = null, w = null, poprz = null, ekran = 'start', wybor = null, blad = '', zalegly = false, sieciOk = true, hostOk = true;
+let pokoj = null, w = null, poprz = null, ekran = 'start', wybor = null, szukane = '', blad = '', zalegly = false, sieciOk = true, hostOk = true;
 const param = new URLSearchParams(location.search);
 let kodZLinku = (param.get('pokoj') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
 const ja = czytaj(localStorage, 'szpieg-ja') || { nick: '', av: AWATARY[Math.floor(Math.random() * AWATARY.length)] };
@@ -132,9 +134,10 @@ const E = {
   },
   zgaduje: () => {
     const k = G(w.r.kto), m = k.id === w.ja, co = w.r.kat;
-    return m ? `${gora(rundaT())}<div class="ogl"><h2>Co to za ${co}?</h2><p>Wszyscy już wiedzą, że to Ty. Masz jeden strzał.</p></div>
-      <div class="hasla rosnij przewin" lang="pl">${w.r.lista.map(h => `<button data-a="wyb" data-w="${h.id}" class="${wybor == h.id ? 'wyb' : ''}">${im(h.img[0])}<span>${esc(podziel(zlep(h.nazwa)))}</span></button>`).join('')}</div>
-      <button class="btn" data-a="haslo" ${wybor ? '' : 'disabled'}>${wybor ? `Strzelam: ${esc(w.r.lista.find(h => h.id === wybor)?.nazwa || '')}` : `Wybierz ${co}`}</button>`
+    return m ? `${gora(rundaT())}<div class="ogl"><h2>Co to za ${co}?</h2><p>Masz jeden strzał.</p></div>
+      <div class="szukacz">${LUPA}<input class="pole" id="szukaj" maxlength="30" placeholder="Zacznij pisać nazwę" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" aria-label="Szukaj na liście" aria-controls="lista"><button data-a="czysc" aria-label="Wyczyść" hidden>${IKS}</button></div>
+      <div class="lista rosnij przewin" id="lista"></div>
+      <button class="btn" data-a="haslo" disabled>Wybierz ${co}</button>`
       : `${gora(rundaT())}<div class="rosnij"></div><div class="ogl alarm">${im(k.av, 'av')}<h2>${esc(k.nick)} to szpieg!</h2><p>I twierdzi, że wie, co to za ${co}. Nic nie podpowiadajcie.</p></div>${KARTA}`;
   },
   wynik: () => {
@@ -177,17 +180,55 @@ function rysuj() {
     if (n) ja.nick = n.value;
     const nowy = html === ostHtml ? html : E[ekran]();
     karta.el.remove(); app.classList.toggle('spokoj', stary === ekran); app.innerHTML = nowy; app.dataset.e = ekran; ostHtml = nowy;
+    listaHasel();
     if (stary === ekran && sc) { const l = $('.przewin', app); if (l) l.scrollTop = sc; }
   }
   wstawKarte();
 }
 const idz = e => { ekran = e; ostHtml = ''; rysuj(); };
 
+/* ---------- szpieg szuka hasła ---------- */
+// Pole i lista żyją poza rysuj(), żeby wiadomości z pokoju nie przerywały pisania.
+const alfabet = {}, wiersze = new Map(), poPolsku = new Intl.Collator('pl').compare;
+const pulaHasel = () => w.r.lista || (alfabet[w.r.kat] ||= [...HASLA[w.r.kat]].sort((a, b) => poPolsku(a.nazwa, b.nazwa)));
+function wiersz(h) {
+  let b = wiersze.get(h.id);
+  if (!b) {
+    b = document.createElement('button'); b.dataset.a = 'wyb'; b.dataset.w = h.id;
+    b.innerHTML = im(h.img[0]).replace('<img', '<img loading="lazy" decoding="async"') + '<span></span>';
+    wiersze.set(h.id, b);
+  }
+  return b;
+}
+const wyroznij = (t, zn) => { let o = '', k = 0; for (const [a, b] of [...zn].sort((x, y) => x[0] - y[0])) { o += `${esc(t.slice(k, a))}<mark>${esc(t.slice(a, b))}</mark>`; k = b; } return o + esc(t.slice(k)); };
+function listaHasel() {
+  const l = $('#lista'), pole = $('#szukaj'); if (!l) return;
+  if (pole.value !== szukane) pole.value = szukane;
+  const pula = pulaHasel(), { trafienia, blisko } = szukaj(pula, szukane), cala = !szukane.trim(), el = [];
+  const opis = (t, kl) => el.push(Object.assign(document.createElement('p'), { className: kl, textContent: t }));
+  if (blisko) opis(trafienia.length ? 'Nie ma dokładnie takiego hasła. Podobne:' : 'Nie ma takiego hasła na liście.', 'opis');
+  let lit = '', dalej = false;
+  for (const { h, ile, zn, inaczej } of trafienia) {
+    const z = h.nazwa[0].toLocaleUpperCase('pl');
+    if (cala && z !== lit) opis(lit = z, 'litera');
+    if (!cala && !blisko && ile && !dalej && el.length) { dalej = true; opis('Inne pasujące', 'opis'); }
+    const b = wiersz(h);
+    b.lastChild.innerHTML = wyroznij(zlep(h.nazwa), zn) + (inaczej ? `<small>${esc(inaczej)}</small>` : '');
+    b.classList.toggle('wyb', wybor === h.id); b.setAttribute('aria-pressed', wybor === h.id);
+    el.push(b);
+  }
+  l.replaceChildren(...el);
+  $('[data-a=czysc]', app).hidden = !szukane;
+  const b = $('[data-a=haslo]', app); b.disabled = !wybor;
+  b.textContent = wybor ? `Strzelam: ${pula.find(h => h.id === wybor)?.nazwa}` : `Wybierz ${w.r.kat}`;
+}
+function wpisano(t) { szukane = t; wybor = null; listaHasel(); $('#lista').scrollTop = 0; }
+
 /* ---------- pokój ---------- */
 function naWidok(v) {
   poprz = w; w = v;
   if (!poprz || poprz.faza !== v.faza || poprz.r?.klucz !== v.r?.klucz) {
-    wybor = null; if (poprz) zamknij();
+    wybor = null; szukane = ''; if (poprz) zamknij();
     if (poprz) {
       if (v.faza === 'zgaduje' || v.faza === 'glosowanie') { D.graj('alarm'); D.wibruj([90, 60, 90, 60, 200]); }
       else if (v.faza === 'karty') D.graj('karta');
@@ -256,7 +297,7 @@ const zamknij = () => { $('.tlo video')?.pause(); $('.tlo')?.remove(); };
 let pasT;
 function pasek(t) { clearTimeout(pasT); $('.pasek')?.remove(); if (t) { const p = document.createElement('div'); p.className = 'pasek'; p.setAttribute('role', 'status'); p.textContent = t; document.body.append(p); } }
 function toast(t) { pasek(t); pasT = setTimeout(stanSieci, 2600); }
-const ZASADY = `<h2>Jak grać</h2><button class="btn jasny" data-a="film"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.500 3.640A1 1 0 0 0 7 4.500z"/></svg>Obejrzyj film (1,5 min)</button><ol><li>Każdy zagląda do swojej karty. Wszyscy widzą to samo miejsce lub tę samą rzecz. Szpieg widzi tylko, że jest szpiegiem.</li><li>Gra losuje pytania. Widzą je wszyscy, ale odpowiada na głos tylko wskazana osoba. Odpowiadaj prawdziwie, ale nie zdradzaj za dużo.</li><li>Gdy każdy odpowie na jedno pytanie, wybierasz: „wiem, kto jest szpiegiem” albo „grajmy dalej”. Wiedzieć może kilka osób naraz.</li><li>Gdy wszyscy się zdecydują, ci, którzy wiedzą, głosują po cichu, a gra odkrywa głosy razem. Szpieg może odgadnąć hasło tylko przed głosowaniem. Jeśli nikt nie wie, rusza kolejna kolejka.</li><li>Po rundzie każdy klika „Gotowe”. Gdy klikną wszyscy, po 5 sekundach rusza następna.</li><li>Host ustawia liczbę rund i szpiegów. Dwóch szpiegów można wybrać od 5 osób.</li></ol><h2 style="font-size:24px">Punkty</h2><ul><li>Trafny głos: +1 dla Ciebie. Szpieg traci 1 punkt, nieważne, ile osób go wskazało.</li><li>Pudło: −1 dla Ciebie. Jeśli nikt nie trafi, szpieg dostaje +1.</li><li>Po głosowaniu wszyscy widzą, kto był szpiegiem.</li><li>Szpieg odgaduje hasło: +2. Nie trafia: −1.</li><li>Dwóch szpiegów: nie wiedzą o sobie. Gdy jeden wpadnie, runda trwa, aż wpadnie drugi albo odgadnie hasło. Choć jedno pudło też kończy rundę, a +1 dostaje każdy nieodkryty szpieg.</li></ul>`;
+const ZASADY = `<h2>Jak grać</h2><button class="btn jasny" data-a="film"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.640A1 1 0 0 0 7 4.5z"/></svg>Obejrzyj film (1,5 min)</button><ol><li>Każdy zagląda do swojej karty. Wszyscy widzą to samo miejsce lub tę samą rzecz. Szpieg widzi tylko, że jest szpiegiem.</li><li>Gra losuje pytania. Widzą je wszyscy, ale odpowiada na głos tylko wskazana osoba. Odpowiadaj prawdziwie, ale nie zdradzaj za dużo.</li><li>Gdy każdy odpowie na jedno pytanie, wybierasz: „wiem, kto jest szpiegiem” albo „grajmy dalej”. Wiedzieć może kilka osób naraz.</li><li>Gdy wszyscy się zdecydują, ci, którzy wiedzą, głosują po cichu, a gra odkrywa głosy razem. Jeśli nikt nie wie, rusza kolejna kolejka.</li><li>Szpieg może odgadnąć hasło tylko przed głosowaniem. Wpisuje początek nazwy i wybiera hasło z pełnej listy. Ma jeden strzał.</li><li>Po rundzie każdy klika „Gotowe”. Gdy klikną wszyscy, po 5 sekundach rusza następna.</li><li>Host ustawia liczbę rund i szpiegów. Dwóch szpiegów można wybrać od 5 osób.</li></ol><h2 style="font-size:24px">Punkty</h2><ul><li>Trafny głos: +1 dla Ciebie. Szpieg traci 1 punkt, nieważne, ile osób go wskazało.</li><li>Pudło: −1 dla Ciebie. Jeśli nikt nie trafi, szpieg dostaje +1.</li><li>Po głosowaniu wszyscy widzą, kto był szpiegiem.</li><li>Szpieg odgaduje hasło: +2. Nie trafia: −1.</li><li>Dwóch szpiegów: nie wiedzą o sobie. Gdy jeden wpadnie, runda trwa, aż wpadnie drugi albo odgadnie hasło. Choć jedno pudło też kończy rundę, a +1 dostaje każdy nieodkryty szpieg.</li></ul>`;
 function menu() {
   const H = host(), gra = !['lobby', 'koniec', 'wynik'].includes(w.faza);
   arkusz(`<h2>Pokój ${esc(w.kod)}</h2>
@@ -321,11 +362,12 @@ const A = {
   odp: () => akcja({ typ: 'odp', nr: w.r.nrPyt }), inne: () => akcja({ typ: 'inne', nr: w.r.nrPyt }), pas: () => akcja({ typ: 'pas', k: w.r.kolejka }),
   wiem: () => { if (w.r.karta.szpieg) arkusz(`<h2>Na pewno wiesz?</h2><p>Wszyscy zobaczą, że jesteś szpiegiem. Trafisz: +2 punkty. Nie trafisz: −1.</p><button class="btn" data-a="wiem2">Tak, zgaduję</button>`); else akcja({ typ: 'wiem' }); },
   wiem2: () => { zamknij(); akcja({ typ: 'wiem' }); },
-  wyb: d => { wybor = d.w; rysuj(); },
+  wyb: d => { wybor = d.w; if ($('#szukaj')) { $('#szukaj').blur(); listaHasel(); } else rysuj(); },
+  czysc: () => { wpisano(''); $('#szukaj').focus(); },
   wskaz: () => wybor && akcja({ typ: 'wskaz', cel: +wybor }), haslo: () => wybor && akcja({ typ: 'haslo', h: wybor }), cofnij: () => akcja({ typ: 'cofnij' }),
   dalej: () => akcja({ typ: 'dalej', runda: w.runda }), bezczekania: () => akcja({ typ: 'bezczekania' }), lobby: () => { zamknij(); akcja({ typ: 'lobby' }); }, pomin: () => { zamknij(); akcja({ typ: 'pomin' }); },
   film: () => {
-    arkusz('<video class="film" src="wideo/prezentacja.mp4?v=4" poster="wideo/okladka.webp" controls playsinline preload="none" aria-label="Prezentacja gry"></video><button class="link" data-a="zasady">Wróć do zasad</button>');
+    arkusz('<video class="film" src="wideo/prezentacja.mp4?v=5" poster="wideo/okladka.webp" controls playsinline preload="none" aria-label="Prezentacja gry"></video><button class="link" data-a="zasady">Wróć do zasad</button>');
     const v = $('.film');
     v.addEventListener('error', () => { if (v.isConnected) toast('Nie udało się wczytać filmu. Sprawdź internet.'); });
     v.play().catch(() => {}); // gdy telefon nie pozwoli, zostaje przycisk odtwarzania
@@ -337,7 +379,8 @@ const A = {
   wyjdz2: () => { zamknij(); pokoj?.wyjdz(); zapomnij(); kodZLinku = ''; history.replaceState(null, '', location.pathname); naStart(); }
 };
 document.addEventListener('click', e => { D.odblokuj(); const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a]?.(b.dataset); });
-document.addEventListener('keydown', e => { if (e.key === 'Enter') { if (e.target.id === 'kod') A.dolacz({}); if (e.target.id === 'nick') e.target.blur(); } if (e.key === 'Escape') zamknij(); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter') { if (e.target.id === 'kod') A.dolacz({}); if (e.target.id === 'nick') e.target.blur(); if (e.target.id === 'szukaj') { const t = $('#lista').querySelectorAll('button'); if (szukane.trim() && t.length === 1) wybor = t[0].dataset.w; e.target.blur(); listaHasel(); } } if (e.key === 'Escape') zamknij(); });
+document.addEventListener('input', e => { if (e.target.id === 'szukaj') wpisano(e.target.value); });
 
 function konfetti() {
   const k = document.createElement('div'); k.className = 'konfetti'; const c = ['#FFBE2E', '#E8355F', '#8FE3C8', '#F3FBFA'];

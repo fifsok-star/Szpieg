@@ -203,10 +203,7 @@ export class Silnik {
         if (F !== 'decyzja' || r.jawni.includes(id)) return false;
         if (r.szpiedzy.includes(id)) {
           r.kto = id; r.wpadka = null; r.info = null;
-          const h = this.haslo(), inne = tasuj(HASLA[r.kat].filter(x => x.id !== h.id));
-          const bliskie = inne.filter(x => x.grupa === h.grupa).slice(0, 9);
-          const reszta = inne.filter(x => !bliskie.includes(x)).slice(0, LISTA - 1 - bliskie.length);
-          r.lista = [h, ...bliskie, ...reszta].sort((x, y) => x.nazwa.localeCompare(y.nazwa, 'pl')).map(x => x.id);
+          r.lista = p.host || p.wer > 1 ? null : this.krotkaLista();
           s.faza = 'zgaduje';
         } else {
           if (r.wiedza.includes(id)) return false;
@@ -222,7 +219,7 @@ export class Silnik {
         r.glosy[id] = cel.id; this.sprawdz(); return true;
       }
       case 'haslo':
-        if (F !== 'zgaduje' || id !== r.kto || !r.lista.includes(a.h)) return false;
+        if (F !== 'zgaduje' || id !== r.kto || !(r.lista ? r.lista.includes(a.h) : HASLA[r.kat].some(h => h.id === a.h))) return false;
         if (a.h === r.haslo) this.wynik('zgadl', id, a.h, id); else this.wpadka('niezgadl', id, id, a.h);
         return true;
       case 'dalej': if (F !== 'wynik' || a.runda !== s.runda) return false;
@@ -241,6 +238,13 @@ export class Silnik {
   }
 
   haslo() { return HASLA[this.s.r.kat].find(h => h.id === this.s.r.haslo); }
+  // 24 hasła dla telefonu z grą otwartą jeszcze przed zmianą na pełną listę
+  krotkaLista() {
+    const { kat } = this.s.r, h = this.haslo(), inne = tasuj(HASLA[kat].filter(x => x.id !== h.id));
+    const bliskie = inne.filter(x => x.grupa === h.grupa).slice(0, 9);
+    const reszta = inne.filter(x => !bliskie.includes(x)).slice(0, LISTA - 1 - bliskie.length);
+    return [h, ...bliskie, ...reszta].sort((x, y) => x.nazwa.localeCompare(y.nazwa, 'pl')).map(x => x.id);
+  }
 
   widok(id) {
     const s = this.s, r = s.r, p = this.g(id);
@@ -252,7 +256,7 @@ export class Silnik {
       pyt: r.pyt, nrPyt: r.nrPyt, pas: r.pas, wiedza: r.wiedza, oddali: Object.keys(r.glosy).map(Number), kto: r.kto, ilu: r.ilu || 1, jawni: r.jawni,
       wpadka: r.wpadka && { ...r.wpadka, strzal: r.wpadka.strzal && pok(r.wpadka.strzal) } };
     if (s.faza !== 'koniec') v.r.karta = szp ? { szpieg: true } : pok(r.haslo);
-    if (s.faza === 'zgaduje' && r.kto === id) v.r.lista = r.lista.map(pok);
+    if (s.faza === 'zgaduje' && r.kto === id && r.lista) v.r.lista = r.lista.map(pok);
     if (r.wynik && s.faza === 'wynik') v.r.wynik = { ...r.wynik, strzal: r.wynik.strzal && pok(r.wynik.strzal), szpiedzy: r.szpiedzy, haslo: pok(r.haslo), dalej: r.dalej || [], odlicz: !!r.odlicz, ostatnia: this.ostatnia() };
     return v;
   }

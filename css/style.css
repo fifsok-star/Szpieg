@@ -80,7 +80,12 @@ h2{font-size:clamp(28px,8.4vw,38px)}
 .ogl.alarm{animation:wpad .4s cubic-bezier(.2,1.5,.4,1)}
 .listaosob{display:grid;gap:9px;align-content:start}.listaosob button,.wiersz{display:flex;align-items:center;gap:14px;background:#07424e;border-radius:18px;padding:8px 14px;min-height:62px;width:100%;font-weight:600;font-size:18px;text-align:left}
 .listaosob img,.wiersz img{width:44px;height:44px;flex:none}.listaosob button.wyb{background:var(--papier);color:var(--tusz)}
-.hasla{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-content:start;padding-bottom:8px}.hasla button{background:#07424e;border-radius:16px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:5px;font-weight:600;font-size:13.5px;line-height:1.15;min-height:92px;hyphens:auto}.hasla img{width:42px;height:42px}.hasla button.wyb{background:var(--papier);color:var(--tusz)}
+.szukacz{position:relative;flex:none;color:var(--tusz)}.szukacz .pole{padding:0 56px 0 52px}.szukacz>svg{position:absolute;left:17px;top:17px;width:25px;height:25px;color:#3E6B74;pointer-events:none}.szukacz button{position:absolute;right:7px;top:7px;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#3E6B74}.szukacz button[hidden]{display:none}.szukacz button svg{width:25px;height:25px}
+.lista{display:grid;gap:6px;align-content:start;grid-auto-rows:max-content;padding-bottom:8px;border-radius:16px}
+.lista button{display:flex;align-items:center;gap:13px;width:100%;min-height:56px;padding:6px 14px 6px 11px;border-radius:16px;background:#07424e;font-weight:600;font-size:17.5px;line-height:1.2;text-align:left}
+.lista img{width:42px;height:42px;flex:none}.lista span{min-width:0}.lista small{display:block;font-size:14px;font-weight:500;color:var(--mgla)}.lista mark{background:none;color:var(--musztarda)}
+.lista button.wyb{background:var(--papier);color:var(--tusz)}.lista .wyb mark{color:inherit}.lista .wyb small{color:#3E6B74}
+.lista .litera{font:400 24px/1 Shrikhand;color:var(--musztarda);padding:8px 0 1px 12px}.lista .opis{font-size:15px;color:var(--mgla);padding:6px 12px 2px}.lista .litera:first-child,.lista .opis:first-child{padding-top:2px}
 .wiersz .zm{margin-left:auto;font-weight:700;color:var(--mieta);font-size:17px}.wiersz .zm.minus{color:#FFA3B8}.wiersz .suma{font:400 26px Shrikhand;min-width:34px;text-align:right;color:var(--musztarda)}.wiersz .zm+.suma{margin-left:0}.wiersz .suma{margin-left:auto}
 .wiersz.ty{background:#0f6472}
 .odkryte{display:flex;gap:12px;justify-content:center;flex:none}.odkryte div{background:var(--papier);color:var(--tusz);border-radius:18px;padding:12px 10px;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:700;text-align:center;line-height:1.15}.odkryte small{font-weight:500;color:#3E6B74;font-size:14px}.odkryte img{width:66px;height:66px}
@@ -123,5 +128,5 @@ html,body{overflow:hidden}.pod{min-width:0}.kto{position:relative;z-index:6}
 .imie{min-width:0}.imie small{display:block;font-size:13.5px;font-weight:500;color:var(--mgla)}
 @media (max-height:640px){.rzad img{width:46px;height:46px}}
 .karta .obrazki{transform:scale(var(--sk,1));transform-origin:50% 0}
-.hasla button{min-width:0}.hasla span{max-width:100%;overflow-wrap:anywhere}
-.hasla,.listaosob{grid-auto-rows:max-content}
+.listaosob{grid-auto-rows:max-content}
+.klawiatura [data-e=zgaduje]>:is(.gora,.ogl,.btn){display:none}@media (max-height:430px){[data-e=zgaduje]>:is(.gora,.ogl){display:none}}

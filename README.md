@@ -17,7 +17,7 @@ Gra towarzyska na telefony dla 3–16 osób. Wszyscy dostają to samo miejsce al
 3. **Odpowiadajcie.** Gra losuje pytanie i osobę. Pytanie widzą wszyscy, ale odpowiada tylko ta jedna. Szczerze, lecz tak, żeby nie pomóc szpiegowi.
 4. **Wskażcie szpiega.** Gdy każdy odpowie na jedno pytanie, głosują ci, którzy już wiedzą. Gra odkrywa wszystkie głosy naraz.
 
-Szpieg nie musi czekać. Przed głosowaniem może zaryzykować i odgadnąć hasło.
+Szpieg nie musi czekać. Przed głosowaniem może zaryzykować: wpisuje początek nazwy i wybiera hasło z pełnej listy. Ma jeden strzał.
 
 <p align="center">
   <img src="opis/ekran-pokoj.webp" width="150" alt="Pokój z kodem i sześcioma graczami">

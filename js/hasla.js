@@ -576,12 +576,6 @@ const parse = (txt, kat) => txt.trim().split('\n').map((l, i) => {
   return { id: kat + i, kat, nazwa, grupa, img: e.trim().split(' ') };
 });
 export const HASLA = { miejsce: parse(MIEJSCA_TXT, 'miejsce'), rzecz: parse(RZECZY_TXT, 'rzecz') };
-// miejsca podziału długich słów na wąskiej liście (miękki łącznik widać tylko przy złamaniu)
-const PODZIAL = Object.fromEntries(`bożo-narodze-niowy przeciw-słoneczne meteoro-logiczna super-złoczyńcy samo-obsługowa oczysz-czalnia obserwa-torium astrono-miczne fotogra-ficzne fotogra-ficzny nauczy-cielski przebie-rańców gospo-darstwo labora-torium słonecz-ników grzybo-branie gimnas-tyczna planszów-kami wspinacz-kowa krwio-dawstwa jaski-niowców hallo-weenowa ortope-dyczne sygnali-zacja wyciecz-kowy telewi-zyjne super-market restau-racja restau-racji samo-chodowy samo-chodowa samo-chodowe samo-chodów kwia-ciarnia zoolo-giczny przed-szkole uniwer-sytet delfi-narium zamar-znięte filhar-monia plane-tarium olim-pijskie tele-turniej kosme-tyczny zegar-mistrz pocze-kalnia serwe-rownia elek-trownia wyko-paliska piaskow-nica wielka-nocna gladia-torów moto-cyklowy osiem-nastka oktober-fest portmo-netka szczo-teczka przepy-chacz narzę-dziami trekkin-gowe pierścio-nek dysko-tekowa dystry-butor kąpie-lisko bota-niczny schro-nisko mia-steczko kręgiel-nia narciar-ski cięża-rówki auto-strada lodziar-nia wetery-narz biblio-teka komisa-riat nawie-dzony stud-niówka harcer-skie przy-stanek auto-busowy wiert-nicza moty-larnia papu-garnia antark-tyda paint-balla strzel-nica fantas-tyki dino-zaurów heli-kopter księgar-nia psycho-loga sanato-rium złomo-wisko nasto-latka przed-pokój bloko-wisko kawaler-ski korek-cyjne miesz-kania donicz-kowa niemow-laka ręka-wiczki desko-rolka inwa-lidzki spado-chron bokser-skie fajer-werki matriosz-ka strzy-kawka`.split(' ').map(w => [w.replaceAll('-', ''), w]));
-export const podziel = nazwa => nazwa.replace(/\p{L}{10,}/gu, w => {
-  let i = 0;
-  return [...(PODZIAL[w.toLocaleLowerCase('pl')] || w)].map(z => z === '-' ? '\u00AD' : w[i++]).join('');
-});
 export const AWATARY = ['🦊','🐸','🐼','🐯','🐨','🦁','🐷','🐵','🐙','🦉','🐧','🦄','🐲','🐰','🐻','🤖','👽','👻','🐱','🐶'];
 export const IKONY = ['🕵️','🏆','🤫','🎉','🔗','🎯','💨','👀','📱','🔇','🔊','👑','🥇','🥈','🥉','🙈'];
 export const plik = e => 'img/' + [...e].map(c => c.codePointAt(0).toString(16).padStart(4,'0')).join('-') + '.webp';
