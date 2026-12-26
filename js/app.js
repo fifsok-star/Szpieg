@@ -125,7 +125,7 @@ const E = {
   },
   decyzja: () => {
     const r = w.r, pas = r.pas.includes(w.ja), wie = r.wiedza.includes(w.ja), szp = r.karta.szpieg, jaw = r.jawni.includes(w.ja), x = r.wpadka;
-    const pud = x ? `<div class="ogl alarm"><h2>${esc(G(x.szpieg).nick)} to szpieg!</h2><p>${x.typ === 'zlapany' ? `${x.trafili.length > 1 ? 'Trafiają' : 'Trafia'}: <b>${spis(x.trafili.map(G))}</b>.` : `Strzał: <b>${esc(x.strzal.nazwa)}</b>. To nie to.`} Drugi szpieg wciąż się ukrywa.</p></div>` : pas || wie ? `<div class="ogl"><h2>Decyzja zapisana</h2><p>Głosowanie ruszy, gdy zdecydują się wszyscy.</p></div>` : `<div class="ogl"><h2>Czas na decyzję</h2><p>Kto już wie, ten zagłosuje. Nikt nie zobaczy, co klikasz.</p></div>`;
+    const pud = x ? `<div class="ogl alarm"><h2>${esc(G(x.szpieg).nick)} to szpieg!</h2><p>${x.typ === 'zlapany' ? `${x.trafili.length > 1 ? 'Trafiają' : 'Trafia'}: <b>${spis(x.trafili.map(G))}</b>.` : `Strzał: <b>${esc(x.strzal.nazwa)}</b>. To nie to.`} Drugi szpieg wciąż się ukrywa.</p></div>` : `<div class="ogl"><h2>Czas na decyzję</h2><p>Kto już wie, ten zagłosuje. Nikt nie zobaczy, co klikasz.</p></div>`;
     const czek = w.gracze.filter(p => p.on && !r.pas.includes(p.id) && !r.wiedza.includes(p.id) && !r.jawni.includes(p.id));
     const czekamy = `<p class="srodek czekaj">Czekamy: ${imiona(czek)}</p>`;
     return `${gora(rundaT() + `, kolejka ${r.kolejka}`)}${ludzie(p => r.jawni.includes(p.id) ? 'jawny' : r.pas.includes(p.id) || r.wiedza.includes(p.id) ? 'zrob' : '')}
@@ -403,7 +403,7 @@ const A = {
   wskaz: () => wybor && akcja({ typ: 'wskaz', cel: +wybor }), haslo: () => wybor && akcja({ typ: 'haslo', h: wybor }), cofnij: () => akcja({ typ: 'cofnij' }),
   dalej: () => akcja({ typ: 'dalej', runda: w.runda }), bezczekania: () => akcja({ typ: 'bezczekania' }), lobby: () => { zamknij(); akcja({ typ: 'lobby' }); }, pomin: () => { zamknij(); akcja({ typ: 'pomin' }); },
   film: () => {
-    arkusz('<video class="film" src="wideo/prezentacja.mp4?v=10" poster="wideo/okladka.webp" controls playsinline preload="none" aria-label="Prezentacja gry"></video><button class="link" data-a="zasady">Wróć do zasad</button>');
+    arkusz('<video class="film" src="wideo/prezentacja.mp4?v=11" poster="wideo/okladka.webp" controls playsinline preload="none" aria-label="Prezentacja gry"></video><button class="link" data-a="zasady">Wróć do zasad</button>');
     const v = $('.film');
     v.addEventListener('error', () => { if (v.isConnected) toast('Nie udało się wczytać filmu. Sprawdź internet.'); });
     v.play().catch(() => {}); // gdy telefon nie pozwoli, zostaje przycisk odtwarzania
