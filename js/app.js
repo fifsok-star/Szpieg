@@ -258,10 +258,10 @@ function naWidok(v) {
   rysuj(); tykaj(); czuwaj(); werdykt(v, poprz);
 }
 /* ---------- wynik głosowania na cały ekran ---------- */
-function pelnyEkran(tekst, osoby, dobrze) {
+function pelnyEkran(tekst, osoby, dobrze, przez = []) {
   $('.pelny')?.remove();
   const e = document.createElement('div'); e.className = 'pelny ' + (dobrze ? 'dobrze' : 'zle'); e.setAttribute('role', 'status');
-  e.innerHTML = `<div class="kto2">${osoby.map(p => `<span>${im(p.av)}</span>`).join('')}</div><p>${esc(osoby.map(p => p.nick).join(' i '))}</p><h2 style="--dl:${Math.max(8, ...tekst.split(' ').map(x => x.length))}">${esc(tekst)}</h2>`;
+  e.innerHTML = `<div class="kto2">${osoby.map(p => `<span>${im(p.av)}</span>`).join('')}</div><p>${esc(osoby.map(p => p.nick).join(' i '))}</p><h2 style="--dl:${Math.max(8, ...tekst.split(' ').map(x => x.length))}">${esc(tekst)}</h2>${przez.length ? `<p class="przez">Przez: ${spis(przez)}</p>` : ''}`;
   document.body.append(e); e.addEventListener('pointerdown', () => e.remove());
   setTimeout(() => { e.classList.add('znika'); setTimeout(() => e.remove(), 220); }, 1900);
 }
@@ -273,9 +273,9 @@ function werdykt(v, p) {
     if (x.typ === 'zgadl') return pelnyEkran('Szpieg odgadł hasło!', [g(x.kto)], false);
     if (x.typ === 'pudlo') return pelnyEkran(dw ? 'Szpiedzy niezłapani!' : 'Szpieg niezłapany!', S, false);
     if (wolni.length) return pelnyEkran('Jeden szpieg uciekł!', wolni, false);
-    return pelnyEkran(x.typ === 'zlapany' ? (dw ? 'Szpiedzy złapani!' : 'Szpieg złapany!') : 'Szpieg wpadł!', x.typ === 'niezgadl' ? [g(x.kto) || S[0]] : S, true);
+    return pelnyEkran(x.typ === 'zlapany' ? (dw ? 'Szpiedzy złapani!' : 'Szpieg złapany!') : 'Szpieg wpadł!', x.typ === 'niezgadl' ? [g(x.kto) || S[0]] : S, true, (x.glosy || []).filter(q => q.ok).map(q => g(q.kto)).filter(Boolean));
   }
-  if (v.faza !== 'wynik' && v.r.jawni.length > p.r.jawni.length && v.r.wpadka) pelnyEkran('Jeden szpieg wpadł!', [g(v.r.wpadka.szpieg)], true);
+  if (v.faza !== 'wynik' && v.r.jawni.length > p.r.jawni.length && v.r.wpadka) pelnyEkran('Jeden szpieg wpadł!', [g(v.r.wpadka.szpieg)], true, (v.r.wpadka.trafili || []).map(g).filter(Boolean));
 }
 // odliczanie do kolejnej rundy
 let koniecOdl = 0, ostSek = 0;
@@ -402,7 +402,7 @@ const A = {
   wskaz: () => wybor && akcja({ typ: 'wskaz', cel: +wybor }), haslo: () => wybor && akcja({ typ: 'haslo', h: wybor }), cofnij: () => akcja({ typ: 'cofnij' }),
   dalej: () => akcja({ typ: 'dalej', runda: w.runda }), bezczekania: () => akcja({ typ: 'bezczekania' }), lobby: () => { zamknij(); akcja({ typ: 'lobby' }); }, pomin: () => { zamknij(); akcja({ typ: 'pomin' }); },
   film: () => {
-    arkusz('<video class="film" src="wideo/prezentacja.mp4?v=8" poster="wideo/okladka.webp" controls playsinline preload="none" aria-label="Prezentacja gry"></video><button class="link" data-a="zasady">Wróć do zasad</button>');
+    arkusz('<video class="film" src="wideo/prezentacja.mp4?v=9" poster="wideo/okladka.webp" controls playsinline preload="none" aria-label="Prezentacja gry"></video><button class="link" data-a="zasady">Wróć do zasad</button>');
     const v = $('.film');
     v.addEventListener('error', () => { if (v.isConnected) toast('Nie udało się wczytać filmu. Sprawdź internet.'); });
     v.play().catch(() => {}); // gdy telefon nie pozwoli, zostaje przycisk odtwarzania

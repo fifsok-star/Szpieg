@@ -150,3 +150,5 @@ html,body{overflow:hidden}.pod{min-width:0}
 @media (max-height:480px){.pelny{gap:16px}.pelny .kto2 span{width:32vh}.pelny .kto2 span+span{margin-left:-8vh}.pelny p{font-size:24px;margin:0}.pelny h2{font-size:42px}}
 .glosy{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.glosy>span{padding:5px 14px;border-radius:14px;font-weight:700;line-height:1.25}.glosy .traf{background:var(--mieta);color:var(--tusz)}.glosy .pud{background:var(--malina);color:#fff}
 .wiersz small.traf{color:var(--mieta);opacity:1}.wiersz small.pud{color:#FF9DB2;opacity:1}
+.pelny .przez{font-weight:600;font-size:min(6.4vw,28px);margin-top:0;max-width:560px}
+@media (max-height:480px){.pelny .przez{font-size:19px}}
