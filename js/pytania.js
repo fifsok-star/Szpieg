@@ -1059,5 +1059,761 @@ Boisz się, że kiedyś to zgubisz?
 Czy sprzedają to w różowym kolorze?
 Czy robi się to w wersji dla dzieci?`;
 
+const PANSTWO = `
+Czy polecisz tam na weekend?
+Czy jedno popołudnie wystarczy na zwiedzanie?
+Czy przyda się tam parasol?
+Czy w styczniu chodzi się tam w krótkim rękawku?
+Czy babcia wie, gdzie leży to państwo?
+Czy pokażesz to państwo na mapie bez zastanowienia?
+Czy dogadasz się tam po angielsku?
+Czy znasz choć jedno słowo w tamtejszym języku?
+Czy ktoś z Twojej rodziny tam mieszka?
+Czy przyjmiesz tam ofertę pracy?
+Czy wytrzymasz tam rok?
+Czy dojedziesz tam samochodem?
+Czy za obiad w restauracji zapłacisz tam dużo?
+Czy tamtejsza kuchnia jest ostra?
+Czy w Twoim mieście zjesz coś z tamtejszej kuchni?
+Czy na tamtejszym targu zjesz coś podejrzanego?
+Czy przywieziesz stamtąd magnes na lodówkę?
+Co przywieziesz stamtąd teściowej?
+Czy boisz się tam jakiegoś zwierzęcia?
+Czy zobaczysz tam małpę na wolności?
+Czy to dobry kierunek na podróż poślubną?
+Czy wyślesz tam dziecko na wymianę szkolną?
+Czy tamtejsza reprezentacja dobrze gra w piłkę?
+Czy to państwo zdobywa medale na zimowych igrzyskach?
+Czy znasz sportowca z tego państwa?
+Czy wymienisz trzy miasta z tego państwa?
+Czy stolicę tego państwa zna każdy uczeń?
+Czy znasz jakiś most, wieżę albo zamek z tego państwa?
+Czy na historii często mówi się o tym państwie?
+Czy to państwo było kiedyś potęgą?
+Czy rządzi tam król lub królowa?
+Czy wymienisz jakiegoś polityka stamtąd?
+Czy kręci się tam znane filmy?
+Czy nucisz czasem piosenkę z tego państwa?
+Czy znasz jakiś zespół z tego państwa?
+Czy to państwo często pojawia się w wiadomościach?
+Czy kupujesz rzeczy, które tam powstały?
+Czy masz w kuchni coś z tego państwa?
+Czy masz w szafie coś uszytego w tym państwie?
+Czy jeździ się tam lewą stroną drogi?
+Czy trzeba tam pilnować portfela?
+Czy nocny spacer jest tam bezpieczny?
+Czy ludzie są tam głośni?
+Czy ludzie są tam punktualni?
+Czy ludzie uśmiechają się tam do obcych?
+Czy na powitanie dostaniesz tam całusa?
+Czy wypada tam zostawić napiwek?
+Czy w południe wszystko się tam zamyka?
+Czy pije się tam dużo kawy?
+Czy pije się tam dużo herbaty?
+Czy to państwo słynie z jakiegoś alkoholu?
+Czy je się tam pałeczkami?
+Czy ryż jest tam ważniejszy od ziemniaków?
+Czy zerwiesz tam owoc prosto z drzewa?
+Czy da się tam jeździć na nartach?
+Czy są tam wysokie góry?
+Czy znajdziesz tam piaszczystą plażę?
+Czy wejdziesz tam do wody bez krzyku?
+Czy grozi tam trzęsienie ziemi?
+Czy dzieci lepią tam bałwany?
+Czy latem wytrzymasz tam bez klimatyzacji?
+Czy znajdziesz tam pustynię?
+Czy rośnie tam dżungla?
+Czy mieszka tam mniej ludzi niż w Warszawie?
+Czy jest tam więcej owiec niż ludzi?
+Czy to państwo leży na wyspie?
+Czy to państwo ma wielu sąsiadów?
+Czy to państwo leży na południowej półkuli?
+Czy zmiana czasu rozwali Ci tam sen?
+Czy lot tam trwa dłużej niż film w kinie?
+Czy potrzebujesz tam wizy?
+Czy zapłacisz tam w euro?
+Czy tamtejsze banknoty mają dużo zer?
+Czy zwykły człowiek dobrze tam zarabia?
+Czy za sto złotych dobrze się tam najesz?
+Czy emeryt ma tam dobre życie?
+Czy młodzi ludzie stamtąd wyjeżdżają?
+Czy wiele osób jeździ tam do pracy?
+Czy na tamtejszym deptaku usłyszysz polski?
+Czy pamiętasz, jak wygląda tamtejsza flaga?
+Czy na tamtejszej fladze jest jakiś rysunek?
+Czy dziecko umie narysować flagę tego państwa?
+Czy łatwo pomylić flagę tego państwa z inną?
+Czy stereotypy o mieszkańcach są miłe?
+Czy krążą dowcipy o mieszkańcach tego państwa?
+Czy mieszkańcy tańczą lepiej od Ciebie?
+Czy mieszkańcy tego państwa słyną z urody?
+Czy jest tam coś, co trafia na każdą pocztówkę?
+Czy stoi tam budowla, którą zna cały świat?
+Czy widać tam drapacze chmur?
+Czy korki w miastach są tam zmorą?
+Czy rower to tam dobry pomysł?
+Czy pociągi jeżdżą tam na czas?
+Czy przejedziesz się tam metrem?
+Czy internet działa tam wszędzie?
+Czy religia jest tam ważna?
+Czy święta wyglądają tam zupełnie inaczej?
+Czy Wigilię można tam spędzić na plaży?
+Czy odbywa się tam słynny karnawał albo festiwal?
+Czy to dobre państwo na sylwestra?
+Czy życie zaczyna się tam dopiero wieczorem?
+Czy kolację je się tam bardzo późno?
+Czy je się tam dużo mięsa?
+Czy wegetarianin naje się tam do syta?
+Czy na obiad możesz tam dostać owady?
+Czy je się tam dużo ryb?
+Czy to państwo słynie ze słodyczy?
+Czy znasz narodową potrawę tego państwa?
+Czy umiesz ugotować coś z tamtejszej kuchni?
+Czy zamawiasz tamtejsze jedzenie na wynos?
+Czy śniadanie je się tam na słodko?
+Czy wypijesz tam wodę z kranu?
+Czy apteczka jest tam konieczna?
+Czy komary dadzą Ci tam popalić?
+Czy łatwo się tam spalić na słońcu?
+Czy zmarzniesz tam w sierpniu?
+Czy zobaczysz tam zorzę polarną?
+Czy zimą długo jest tam ciemno?
+Czy da się tam surfować?
+Czy kierowcy są tam spokojni?
+Czy produkują tam samochody?
+Czy to państwo słynie z dobrej elektroniki?
+Czy to państwo słynie z mody?
+Czy używasz czegoś, co tam wymyślono?
+Czy pochodzi stamtąd jakaś znana bajka?
+Czy pochodzi stamtąd znany pisarz?
+Czy mieszka tam ktoś bardzo bogaty?
+Czy tamtejszy język ładnie brzmi?
+Czy zwykła rozmowa brzmi tam jak kłótnia?
+Czy przeczytasz tamtejszy alfabet?
+Czy nauczysz się tamtejszego języka w rok?
+Czy tamtejszy język przyda Ci się w pracy?
+Czy ludzie mylą to państwo z innym?
+Czy to państwo istnieje od wieków?
+Czy sto lat temu to państwo nazywało się tak samo?
+Czy przejedziesz to państwo w jeden dzień?
+Czy przejdziesz to państwo pieszo w tydzień?
+Czy większość ludzi mieszka tam w miastach?
+Czy są tam wielkie lasy?
+Czy jest tam dużo jezior?
+Czy płynie tam słynna rzeka?
+Czy możesz tam wejść na wulkan?
+Czy łatwo się tam zgubić?
+Czy autostopem daleko tam zajedziesz?
+Czy nocleg pod namiotem to tam dobry pomysł?
+Czy pojedziesz tam z małymi dziećmi?
+Czy pojedziesz tam z teściami?
+Czy pojedziesz tam w pojedynkę?
+Czy to dobry kierunek na wieczór kawalerski?
+Czy gwiazdy kupują tam wille?
+Czy to raj dla milionerów?
+Czy to raj dla podróżników z plecakiem?
+Czy to raj dla łakomczuchów?
+Czy uciekniesz tam, gdy wszystko Cię zdenerwuje?
+Czy bandyta z filmu schowa się właśnie tam?
+Czy filmowy agent miałby tam ciekawą misję?
+Czy pasuje tam akcja horroru?
+Czy pasuje tam akcja komedii romantycznej?
+Czy dzieje się tam akcja wielu filmów wojennych?
+Czy dzieje się tam akcja jakiejś kreskówki?
+Czy ma tam siedzibę jakaś wielka firma?
+Czy gra się tam w hokeja?
+Czy to państwo ma świetnych biegaczy?
+Czy to państwo ma świetnych tenisistów?
+Czy odbyły się tam kiedyś igrzyska?
+Czy odbył się tam kiedyś mundial?
+Czy to państwo startuje w Eurowizji?
+Czy mówi się tam bardzo szybko?
+Czy podczas rozmowy macha się tam rękami?
+Czy ludzie ubierają się tam kolorowo?
+Czy tamtejszy strój ludowy robi wrażenie?
+Czy spakujesz tam ciepłą czapkę?
+Czy przydadzą się tam buty trekkingowe?
+Czy spakujesz tam strój kąpielowy?
+Czy klapki wystarczą Ci tam na cały wyjazd?
+Czy skarpetki do sandałów przejdą tam bez echa?
+Czy targujesz się tam na bazarze?
+Czy zapłacisz tam kartą za wszystko?
+Czy spotkasz tam tłumy turystów?
+Czy mieszkańcy mają już dość turystów?
+Czy sprawa w urzędzie ciągnie się tam wiekami?
+Czy przestrzega się tam przepisów?
+Czy mandat zaboli tam Twój portfel?
+Czy na ulicach jest tam czysto?
+Czy po ulicach chodzą tam dziwne zwierzęta?
+Czy w godle tego państwa jest zwierzę?
+Czy to państwo kojarzy Ci się z jakimś zwierzęciem?
+Czy to państwo kojarzy Ci się z jakimś kolorem?
+Czy to państwo kojarzy Ci się z jakimś zapachem?
+Jaki dźwięk kojarzy Ci się z tym państwem?
+Jakie jedzenie kojarzy Ci się z tym państwem?
+Który miesiąc jest najlepszy na wyjazd tam?
+Ile dni chcesz tam spędzić?
+Ile pieniędzy weźmiesz tam na tydzień?
+Co spakujesz tam jako pierwsze?
+Z kim najchętniej tam pojedziesz?
+Co Cię tam najbardziej zaskoczy?
+Czego na pewno tam nie zjesz?
+Co powiesz o pogodzie w tym państwie?
+Czym najlepiej tam dotrzeć?
+Który sport pasuje do tego państwa?
+Jaką pamiątkę stamtąd postawisz na półce?
+Kogo znanego stamtąd zaprosisz na kolację?
+Jak ubierzesz się tam na spacer?
+Od 1 do 10: jak tam gorąco?
+Od 1 do 10: jak tam drogo?
+Od 1 do 10: jak tam daleko?
+Od 1 do 10: jak tam bezpiecznie?
+Od 1 do 10: jak bardzo chcesz tam mieszkać?
+Od 1 do 10: jak dobrze znasz to państwo?
+Czy kupisz tam dom na starość?
+Czy chcesz mieć tamtejszy paszport?
+Czy pojedziesz tam, jeśli ktoś zapłaci?
+Czy wrócisz stamtąd z opalenizną?
+Czy odpoczniesz tam od hałasu?
+Czy mieszkańcy mają tam długie nazwiska?
+Czy znasz imię typowe dla tego państwa?
+Czy ktoś z nas już tam był?
+Czy wtopisz się tam w tłum?
+Czy Twój szef pojedzie tam na urlop?
+Czy biuro podróży ma to państwo w last minute?
+Czy znajdziesz tam hotel all inclusive?
+Czy wybierzesz się tam kamperem?
+Czy popłyniesz tam statkiem?
+Czy to państwo ma dostęp do oceanu?
+Czy to państwo lubi się z sąsiadami?
+Czy to państwo ma silną armię?
+Czy to państwo wysyła rakiety w kosmos?
+Czy to państwo ma dużo ropy?
+Czy uprawia się tam coś, co masz w lodówce?
+Czy wakacje szkolne są tam długie?
+Czy dzieci noszą tam mundurki?
+Czy szkoła jest tam surowa?
+Czy ludzie pracują tam za dużo?
+Czy ludzie żyją tam długo?
+Czy ludzie są tam wysocy?
+Czy rodziny są tam duże?
+Czy babcia rządzi tam w kuchni?
+Czy wesele trwa tam kilka dni?
+Czy na ulicach gra tam muzyka?
+Czy do tego państwa pasuje słowo „luz”?
+Czy do tego państwa pasuje słowo „porządek”?
+Czy do tego państwa pasuje słowo „egzotyka”?
+Czy zrobisz tam zdjęcie profilowe?
+Czy zrobisz tam sto zdjęć dziennie?
+Czy influencerzy latają tam na sesje?
+Czy pies dobrze zniesie tam klimat?
+Czy spotkasz tam dzikiego niedźwiedzia?
+Czy spotkasz tam jadowitego węża?
+Czy u wybrzeży pływają tam rekiny?
+Czy przed wejściem do domu zdejmuje się tam buty?
+Czy sąsiedzi znają się tam po imieniu?`;
+
+const ZAWOD = `
+Czy do tej pracy potrzebne są studia?
+Czy nauczysz się tego zawodu w weekend?
+Czy rodzice będą dumni z takiej pracy dziecka?
+Czy dzieci marzą o takiej pracy?
+Czy w tej pracy zarywa się noce?
+Czy wstaje się do tej pracy przed świtem?
+Czy w tej pracy nosi się mundur?
+Czy garnitur to w tej pracy dobry pomysł?
+Czy w tej pracy łatwo się pobrudzić?
+Czy tę pracę wykonuje się na siedząco?
+Czy od tej pracy bolą plecy?
+Czy od tej pracy bolą nogi?
+Czy w tej pracy przydają się silne ręce?
+Czy w tej pracy trzeba mieć mocne nerwy?
+Czy w tej pracy przydaje się cierpliwość?
+Czy w tej pracy przydaje się dobra pamięć?
+Czy w tej pracy przydaje się poczucie humoru?
+Czy w tej pracy przydaje się matematyka?
+Czy w tej pracy przydają się języki obce?
+Czy w tej pracy przydaje się prawo jazdy?
+Czy w tej pracy przydaje się ładny głos?
+Czy w tej pracy przydaje się sokoli wzrok?
+Czy w tej pracy przydaje się dobry węch?
+Czy w tej pracy dużo się mówi?
+Czy w tej pracy czasem się kłamie?
+Czy w tej pracy trzeba się ciągle uśmiechać?
+Czy tę pracę da się wykonywać z domu?
+Czy tę pracę da się wykonywać w piżamie?
+Czy tę pracę da się wykonywać na emeryturze?
+Czy tę pracę da się wykonywać po zarwanej nocy?
+Czy w tej pracy święta są wolne?
+Czy w sylwestra jest w tej pracy dużo roboty?
+Czy latem jest w tej pracy najwięcej zajęć?
+Czy deszcz psuje dzień w tej pracy?
+Czy ta praca odbywa się na świeżym powietrzu?
+Czy w tej pracy jest głośno?
+Czy w tej pracy obowiązuje cisza?
+Czy w tej pracy potrzebny jest cały zespół?
+Czy w tej pracy codziennie poznaje się nowych ludzi?
+Czy w tej pracy spotyka się sławnych ludzi?
+Czy w tej pracy ma się kontakt ze zwierzętami?
+Czy w tej pracy ma się kontakt z dziećmi?
+Czy w tej pracy używa się czegoś ostrego?
+Czy bez komputera ta praca stanie w miejscu?
+Czy sprzęt do tej pracy dużo kosztuje?
+Czy taka osoba nosi ze sobą walizkę lub torbę?
+Czy narzędzia do tej pracy zmieszczą się w kieszeni?
+Czy w tej pracy przydaje się drabina?
+Czy w tej pracy przydaje się fartuch?
+Czy w tej pracy przydają się rękawiczki?
+Czy w tej pracy nosi się coś na głowie?
+Czy w tej pracy ważne są dobre buty?
+Czy ten zawód jest niebezpieczny?
+Czy z tej pracy można trafić do szpitala?
+Czy agent ubezpieczeniowy skrzywi się na ten zawód?
+Czy pomyłka w tej pracy dużo kosztuje?
+Czy pomyłkę w tej pracy zauważą wszyscy?
+Czy w tej pracy ratuje się ludzi?
+Czy w tej pracy łatwo kogoś zdenerwować?
+Czy klienci często narzekają na takie osoby?
+Czy do takiej osoby wraca się co miesiąc?
+Czy takiej osobie płaci się od razu?
+Czy taka osoba dostaje napiwki?
+Czy w tej pracy dobrze się zarabia?
+Czy na tej pracy można zbić majątek?
+Czy w tej pracy łatwo o podwyżkę?
+Czy w tej pracy szef patrzy na ręce?
+Czy taka osoba może być swoim szefem?
+Czy do tej pracy potrzebna jest licencja?
+Czy istnieje szkoła, która uczy tego zawodu?
+Czy dziadek może nauczyć wnuka tego zawodu?
+Czy ten zawód przechodzi z pokolenia na pokolenie?
+Czy sto lat temu ten zawód już istniał?
+Czy w średniowieczu istniał taki zawód?
+Czy za sto lat ten zawód nadal będzie istniał?
+Czy robot może zastąpić taką osobę?
+Czy aplikacja w telefonie zastąpi taką osobę?
+Czy trudno dziś znaleźć taką osobę?
+Czy w małym mieście mieszka ktoś taki?
+Czy na wsi mieszka ktoś taki?
+Czy jednemu miastu wystarczy jedna taka osoba?
+Czy masz w telefonie numer do takiej osoby?
+Czy znasz kogoś, kto wykonuje ten zawód?
+Czy ktoś w Twojej rodzinie ma taki zawód?
+Kto z nas najlepiej nadaje się do tej pracy?
+Kto z nas najgorzej poradzi sobie w tej pracy?
+Czy spotykasz taką osobę co tydzień?
+Czy taką osobę spotyka się raz w życiu?
+Czy wpuścisz taką osobę do domu?
+Czy taka osoba przychodzi bez zaproszenia?
+Czy do takiej osoby trzeba się umówić?
+Czy na taką osobę trzeba długo czekać?
+Czy ucieszysz się na widok takiej osoby?
+Czy boisz się takiej osoby?
+Czy dzieci boją się takiej osoby?
+Czy poprosisz taką osobę o autograf?
+Czy poprosisz taką osobę o radę?
+Czy powierzysz takiej osobie swój sekret?
+Czy taka osoba zna cudze tajemnice?
+Czy pójdziesz z taką osobą na randkę?
+Czy warto mieć kogoś takiego w rodzinie?
+Czy warto mieć kogoś takiego za sąsiada?
+Czy taka osoba zrobi wrażenie na imprezie?
+Czy taka osoba zabiera pracę do domu?
+Czy taka osoba ma ciekawe historie z pracy?
+Czy krążą dowcipy o tym zawodzie?
+Czy taka osoba występuje w bajkach?
+Czy powstał serial o takich osobach?
+Czy taka osoba bywa bohaterem filmu akcji?
+Czy taka osoba bywa w filmach czarnym charakterem?
+Czy jest taka figurka w zestawach klocków?
+Czy dzieci bawią się w ten zawód?
+Czy to dobry pomysł na przebranie na bal?
+Czy rozpoznasz taką osobę po stroju?
+Czy rozpoznasz taką osobę po zapachu?
+Czy rozpoznasz taką osobę po dłoniach?
+Czy rozpoznasz taką osobę po głosie?
+Czy miejsce tej pracy jest w ciągłym ruchu?
+Czy w tej pracy bywa się wysoko nad ziemią?
+Czy w tej pracy bywa się pod ziemią?
+Czy w tej pracy bywa się na wodzie?
+Czy w tej pracy codziennie jest się gdzie indziej?
+Czy w tej pracy dużo się podróżuje?
+Czy w tej pracy jest czas na spokojny obiad?
+Czy w tej pracy weekendy są wolne?
+Czy w tej pracy ma się długie wakacje?
+Czy w tej pracy można spóźnić się godzinę?
+Czy w tej pracy można słuchać muzyki?
+Czy w tej pracy wypada śpiewać?
+Czy w tej pracy wypada przeklinać?
+Czy w tej pracy przeszkadza broda?
+Czy w tej pracy przeszkadza tatuaż na szyi?
+Czy w tej pracy przeszkadzają długie paznokcie?
+Czy w tej pracy przeszkadzają okulary?
+Czy w tej pracy da się chodzić w szpilkach?
+Czy w tej pracy przeszkadza lęk wysokości?
+Czy w tej pracy przeszkadza strach przed krwią?
+Czy w tej pracy przeszkadza strach przed ciemnością?
+Czy poradzi sobie w tej pracy ktoś nieśmiały?
+Czy poradzi sobie w tej pracy ktoś leniwy?
+Czy poradzi sobie w tej pracy ktoś roztrzepany?
+Czy poradzi sobie w tej pracy nastolatek?
+Czy wytrzymasz w tej pracy tydzień?
+Czy robisz czasem to samo w domu za darmo?
+Czy film z internetu zastąpi pomoc takiej osoby?
+Czy taka osoba potrzebuje pomocnika?
+Czy w tej pracy goni czas?
+Czy w tej pracy liczą się sekundy?
+Czy w tej pracy patrzy na Ciebie tłum?
+Czy w tej pracy dostaje się brawa?
+Czy w tej pracy dostaje się kwiaty?
+Czy wypada dać takiej osobie czekoladki?
+Czy w tej pracy łatwo o mandat?
+Czy tacy ludzie dostają hejt w internecie?
+Czy takich ludzi pokazuje telewizja?
+Czy taka osoba ma w kalendarzu swoje święto?
+Czy w czasie wojny taka osoba jest potrzebna?
+Czy na bezludnej wyspie przyda się ktoś taki?
+Czy na weselu przyda się ktoś taki?
+Czy na statku przyda się ktoś taki?
+Czy podczas ataku zombie przyda się ktoś taki?
+Czy pierwsza ekipa na Marsie weźmie kogoś takiego?
+Czy król zatrudni kogoś takiego na dworze?
+Czy cyrk zatrudni kogoś takiego?
+Czy szpital zatrudnia takie osoby?
+Czy szkoła zatrudnia takie osoby?
+Czy hotel zatrudnia takie osoby?
+Czy taka osoba pracuje dla państwa?
+Czy taka osoba wystawia rachunek?
+Czy taka osoba prowadzi notatki?
+Czy taka osoba ma własne biurko?
+Czy taka osoba rozdaje wizytówki?
+Czy taka osoba ma pieczątkę?
+Czy taka osoba ma czyste ręce po pracy?
+Czy prysznic po tej pracy to konieczność?
+Czy po tej pracy boli gardło?
+Czy po tej pracy ładnie się pachnie?
+Czy w tej pracy liczy się wygląd?
+Czy w tej pracy liczy się wiek?
+Czy w tej pracy liczy się wzrost?
+Czy w tej pracy liczy się dokładność?
+Czy w tej pracy liczy się wyobraźnia?
+Czy w tej pracy liczy się kondycja?
+Czy to praca dla artysty?
+Czy to praca dla ścisłego umysłu?
+Czy to praca dla samotnika?
+Czy to praca dla gaduły?
+Czy to praca dla odważnych?
+Czy to praca sezonowa?
+Czy to praca na całe życie?
+Czy to dobra praca dla studenta?
+Czy ta praca bywa nudna?
+Czy w tej pracy każdy dzień wygląda tak samo?
+Czy efekt tej pracy widać od razu?
+Czy efekt tej pracy można zjeść?
+Czy efekt tej pracy można powiesić na ścianie?
+Czy efekt tej pracy przetrwa sto lat?
+Czy efekt tej pracy zniknie do jutra?
+Czy takim osobom wystawia się oceny w internecie?
+Czy tę pracę da się wykonywać przez telefon?
+Czy za granicą łatwo znaleźć taką pracę?
+Czy ten zawód jest teraz modny?
+Czy szkolny doradca poleci ten zawód?
+Jaki przedmiot kojarzy Ci się z tym zawodem?
+Jaki kolor kojarzy Ci się z tym zawodem?
+Jaki dźwięk kojarzy Ci się z tym zawodem?
+Jaki zapach kojarzy Ci się z tym zawodem?
+O której zaczyna się dzień w tej pracy?
+Ile lat trzeba się uczyć tego zawodu?
+Ile osób dziennie spotyka ktoś taki?
+Ile kaw dziennie wypija ktoś taki?
+Jaka cecha najbardziej pomaga w tej pracy?
+Co jest najgorsze w tej pracy?
+Co jest najprzyjemniejsze w tej pracy?
+O czym marzy ktoś taki po całym dniu?
+Jakie buty zakłada się do tej pracy?
+Co taka osoba ma w torbie?
+Za co można dostać burę w tej pracy?
+Od 1 do 10: jak męcząca jest ta praca?
+Od 1 do 10: jak bardzo chcesz tak pracować?
+Od 1 do 10: ile stresu jest w tej pracy?
+Od 1 do 10: jak ważny jest ten zawód?
+Czy pochwalisz się tą pracą na pierwszej randce?
+Czy zamienisz swoje zajęcie na tę pracę?
+Czy spróbujesz tej pracy przez jeden dzień?
+Czy podejmiesz się tej pracy za milion złotych?
+Czy w tej pracy potrzebny jest własny samochód?
+Czy w tej pracy nosi się ciężary?
+Czy w tej pracy ma się do czynienia z ogniem?
+Czy w tej pracy ma się do czynienia z wodą?
+Czy w tej pracy ma się do czynienia z prądem?
+Czy w tej pracy ma się do czynienia z jedzeniem?
+Czy w tej pracy ma się do czynienia z gotówką?
+Czy w tej pracy wypełnia się dużo papierów?
+Czy w tej pracy trzeba kogoś dotykać?
+Czy w tej pracy patrzy się ludziom w oczy?
+Czy w tej pracy wydaje się polecenia?
+Czy w tej pracy ciągle ktoś mówi, co robić?
+Czy w tej pracy stoi się cały dzień?
+Czy w tej pracy czasem się biega?
+Czy w tej pracy ważne jest ładne pismo?
+Czy w tej pracy trzeba znać przepisy?
+Czy w tej pracy wierzy się w przesądy?
+Czy spotkanie takiej osoby przynosi szczęście?
+Czy ludzie mylą ten zawód z innym?
+Czy po urlopie chce się wracać do tej pracy?
+Czy w tej pracy może towarzyszyć pies?
+Czy w tej pracy przydaje się latarka?
+Czy w tej pracy przydaje się telefon?
+Czy taka osoba potrzebuje dobrego budzika?`;
+
+const JEDZENIE = `
+Czy zjesz to na śniadanie?
+Czy zjesz to na kolację?
+Czy zjesz to o północy prosto z lodówki?
+Czy zjesz to palcami?
+Czy potrzebujesz do tego łyżki?
+Czy potrzebujesz do tego noża?
+Czy przyda się do tego serwetka?
+Czy łatwo się tym pobrudzić?
+Czy plama po tym zejdzie w praniu?
+Czy zjesz to w samochodzie?
+Czy zjesz to w kinie?
+Czy zjesz to w łóżku?
+Czy zjesz to na pierwszej randce?
+Czy zjesz to na spacerze?
+Czy zjesz to przy biurku?
+Czy w autobusie wszyscy poczują, co jesz?
+Czy po tym przyda się miętówka?
+Czy to pachnie z daleka?
+Czy to chrupie?
+Czy to się ciągnie?
+Czy to się klei do palców?
+Czy to jest śliskie?
+Czy to jest miękkie?
+Czy trzeba to długo żuć?
+Czy to smakuje lepiej na ciepło?
+Czy to smakuje lepiej następnego dnia?
+Czy to smakuje lepiej na świeżym powietrzu?
+Czy to smakuje najlepiej u babci?
+Czy umiesz to zrobić?
+Czy zrobisz to bez przepisu?
+Czy zrobisz to w pięć minut?
+Czy podgrzejesz to w mikrofalówce?
+Czy potrzebujesz do tego piekarnika?
+Czy potrzebujesz do tego patelni?
+Czy łatwo to przypalić?
+Czy początkujący kucharz może to zepsuć?
+Czy włożysz to do zamrażarki?
+Czy zjesz to na surowo?
+Czy zjesz to na jeden kęs?
+Czy dzieci to lubią?
+Czy dzieci krzywią się na widok tego?
+Czy pies zje to ze smakiem?
+Czy kot się tym zainteresuje?
+Czy wegetarianin to zje?
+Czy weganin to zje?
+Czy sportowiec zje to przed zawodami?
+Czy lekarz to pochwali?
+Czy dentysta to pochwali?
+Czy to jest słodkie?
+Czy to jest słone?
+Czy to jest kwaśne?
+Czy to jest ostre?
+Czy polejesz to ketchupem?
+Czy polejesz to czekoladą?
+Czy posypiesz to cukrem?
+Czy posypiesz to solą?
+Czy posypiesz to tartym serem?
+Czy pasuje do tego pieczywo?
+Czy pasuje do tego piwo?
+Czy pasuje do tego herbata?
+Czy pasuje do tego mleko?
+Czy pasuje do tego majonez?
+Czy przyprawisz to pieprzem?
+Czy zrobisz z tego zupę?
+Czy zrobisz z tego sok?
+Czy zrobisz z tego sałatkę?
+Czy zrobisz z tego deser?
+Czy zrobisz z tego kanapkę?
+Czy włożysz to do śniadaniówki?
+Czy to przetrwa dzień w plecaku?
+Czy weźmiesz to na piknik?
+Czy weźmiesz to pod namiot?
+Czy upieczesz to na ognisku?
+Czy położysz to na grillu?
+Czy to pasuje na wigilijny stół?
+Czy to pasuje na urodziny dziecka?
+Czy to pasuje na wesele?
+Czy to pasuje na niedzielny obiad?
+Czy podają to w szkolnej stołówce?
+Czy podają to w szpitalu?
+Czy podają to w samolocie?
+Czy podają to w drogich restauracjach?
+Czy podają to w barze mlecznym?
+Czy kupisz to na stacji benzynowej?
+Czy kupisz to w warzywniaku?
+Czy kupisz to na festynie?
+Czy kupisz to nad morzem?
+Czy kupuje się to na wagę?
+Czy kupuje się to na sztuki?
+Czy kupisz to w automacie?
+Czy zamówisz to z dostawą?
+Czy to kosztuje mniej niż bilet do kina?
+Czy masz to teraz w domu?
+Czy masz to w szafce na czarną godzinę?
+Czy to długo postoi w lodówce?
+Czy po tygodniu nadal to zjesz?
+Czy to szybko spleśnieje?
+Czy to rośnie na drzewie?
+Czy to rośnie w ziemi?
+Czy wyhodujesz to w ogródku?
+Czy wyhodujesz to na balkonie?
+Czy to kiedyś pływało?
+Czy to kiedyś miało nogi?
+Czy powstałoby to bez krowy?
+Czy powstałoby to bez kury?
+Czy potrzebna jest do tego mąka?
+Czy to pochodzi z ciepłych krajów?
+Czy jedzą to w Azji?
+Czy Włosi to uwielbiają?
+Czy Amerykanie to uwielbiają?
+Czy to polska specjalność?
+Czy obcokrajowiec skrzywi się na ten smak?
+Czy poczęstujesz tym gościa z zagranicy?
+Czy jedli to średniowieczni rycerze?
+Czy jedli to jaskiniowcy?
+Czy sto lat temu ludzie to jedli?
+Czy za sto lat ludzie nadal będą to jeść?
+Czy astronauta zje to w kosmosie?
+Czy to się nada do bitwy na jedzenie?
+Czy da się tym ubrudzić sufit?
+Czy położysz to sobie na twarz jako maseczkę?
+Czy to ładnie wygląda na zdjęciu?
+Czy wrzucisz zdjęcie tego do internetu?
+Czy to jest kolorowe?
+Czy to jest okrągłe?
+Czy to mieści się w dłoni?
+Czy trzeba to kroić?
+Czy trzeba to obierać?
+Czy trzeba to umyć przed jedzeniem?
+Czy trzeba to gotować?
+Czy możesz trafić w tym na pestkę?
+Czy możesz trafić w tym na ość lub kość?
+Czy to ma skórkę?
+Czy to ma coś w środku?
+Czy to ma warstwy?
+Czy to pływa w sosie?
+Czy zostają po tym okruszki?
+Czy zostają po tym śmieci?
+Czy sprzedają to w słoiku lub puszce?
+Czy to roztopi się na słońcu?
+Czy popijesz to wodą?
+Czy łatwo poparzyć sobie tym język?
+Czy da się to jeść elegancko?
+Czy wypada jeść to widelcem?
+Czy wypada jeść to na imieninach u cioci?
+Czy ludzie kłócą się, jak to jeść?
+Czy podzielisz się tym z kimś?
+Czy ostatni kawałek to powód do kłótni?
+Czy poprosisz o dokładkę?
+Czy zjesz to codziennie przez miesiąc?
+Czy rozpoznasz to po samym zapachu?
+Czy rozpoznasz to po odgłosie jedzenia?
+Czy rozpoznasz to po smaku z zamkniętymi oczami?
+Czy ktoś z nas tego nie znosi?
+Czy ktoś z nas jadł to dzisiaj?
+Czy jesz to częściej zimą?
+Czy jesz to częściej latem?
+Czy babcia da Ci to na przeziębienie?
+Czy to poprawia humor?
+Czy jesz to przed telewizorem?
+Czy jesz to na stojąco?
+Czy najesz się tym do syta?
+Czy to raczej przekąska?
+Czy to raczej dodatek niż danie?
+Czy to coś na deser?
+Czy to coś dla smakoszy?
+Czy to coś dla odważnych?
+Czy studenci jedzą to na okrągło?
+Czy dziadkowie to lubią?
+Czy król poda to na uczcie?
+Czy jest o tym piosenka?
+Czy ktoś je to w znanej bajce?
+Czy to dobre imię dla kota?
+Czy można tak czule nazwać ukochaną osobę?
+Czy to dobry prezent?
+Czy przyniesiesz to na parapetówkę?
+Czy ozdobisz tym tort?
+Czy postawisz to na stole podczas gry w karty?
+Czy przekupisz tym dziecko?
+Czy stoi się po to w kolejce?
+Czy robi się to cały dzień?
+Czy jesz to tylko raz w roku?
+Czy potrzebne są do tego jajka?
+Czy potrzebny jest do tego olej?
+Czy potrzebny jest do tego cukier?
+Czy trzymasz to w lodówce?
+Czy leży to w koszyku na blacie?
+Czy można to złowić?
+Czy można to upolować?
+Czy można to znaleźć w lesie?
+Czy można to czymś posmarować?
+Czy można to zwinąć w rulon?
+Czy można to pokroić w plasterki?
+Czy można to zetrzeć na tarce?
+Czy można to wypić przez słomkę?
+Czy można to zjeść bez zębów?
+Czy można to pomylić z czymś innym?
+Z czym to najlepiej smakuje?
+Kiedy zjesz to następnym razem?
+Z kim najchętniej to zjesz?
+Gdzie to smakuje najlepiej?
+O jakiej porze dnia najczęściej to jesz?
+Czym to popijesz?
+Ile zapłacisz za to w restauracji?
+Ile minut zajmuje przygotowanie tego?
+Co powie babcia, gdy zostawisz to na talerzu?
+Jaki dźwięk słychać, gdy ktoś to je?
+Jakie święto kojarzy Ci się z tym jedzeniem?
+Jakie państwo kojarzy Ci się z tym jedzeniem?
+Jakie wspomnienie masz z tym jedzeniem?
+Od 1 do 10: jak bardzo to lubisz?
+Od 1 do 10: jak trudno to zrobić?
+Od 1 do 10: jak bardzo to brudzi?
+Od 1 do 10: jak często to jesz?
+Czy oddasz za to ostatnie dziesięć złotych?
+Czy wstaniesz po to w nocy?
+Czy pojedziesz po to na drugi koniec miasta?
+Czy zjesz to przed rozmową o pracę?
+Czy zjesz to przed pocałunkiem?
+Czy zjesz to przy teściowej?
+Czy teściowa pochwali Cię za podanie tego?
+Czy to smakuje jak wakacje?
+Czy to smakuje jak dzieciństwo?
+Czy to pachnie jak święta?
+Czy to kojarzy Ci się z zimą?
+Czy reklamują to w telewizji?
+Czy to ma jakąś słynną markę?
+Czy dostaniesz to w kilku smakach?
+Czy przepis na to ma więcej niż pięć składników?
+Czy podasz to na białym obrusie?
+Czy pięciolatek zrobi to z Twoją pomocą?
+Czy coś przy tym skwierczy?
+Czy przygotowanie tego wyciska łzy?
+Czy podają to na patyku?
+Czy to drogi przysmak?
+Czy najlepszy jest w tym środek?
+Czy sprzedają to w piekarni?
+Czy sprzedają to w cukierni?
+Czy małpa w zoo to zje?
+Czy mrówki się do tego zlecą?
+Czy zostawisz to dla Mikołaja pod choinką?
+Czy złapiesz na to mysz?
+Czy to dobra przynęta na ryby?
+Czy jedzenie tego wymaga wprawy?
+Czy to lepsze od szpinaku?
+Czy zjesz to na festiwalu muzycznym?
+Czy kucharz w telewizji to gotuje?
+Czy turyści przywożą to jako pamiątkę?`;
+
 const lista = t => t.trim().split('\n').map(s => s.trim());
-export const PYTANIA = { miejsce: lista(MIEJSCE), rzecz: lista(RZECZ) };
+export const PYTANIA = { miejsce: lista(MIEJSCE), rzecz: lista(RZECZ), 'państwo': lista(PANSTWO), 'zawód': lista(ZAWOD), jedzenie: lista(JEDZENIE) };

@@ -1,4 +1,4 @@
-import { AWATARY, HASLA, IKONY, plik } from './hasla.js';
+import { AWATARY, AWATARY_GRUPY, HASLA, IKONY, KATEGORIE, losowyAwatar, plik } from './hasla.js';
 import { szukaj } from './szukaj.js';
 import { MIN, MAX, MIN_DWOCH, RUNDY } from './silnik.js';
 import { Host, Gosc } from './pokoj.js';
@@ -13,12 +13,14 @@ const im = (e, k = '') => `<img src="${esc(plik(e))}" alt="" class="${k}" dragga
 const MENU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
 const LUPA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM15.5 15.5L20 20"/></svg>', IKS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
 const QRIK = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2M20 14v6h-6v-2M18 18h-1"/></svg>';
+const wielka = s => s[0].toLocaleUpperCase('pl') + s.slice(1);
 const czytaj = (m, k) => { try { return JSON.parse(m.getItem(k)); } catch { return null; } };
 
+let dotyk = false, dotT = 0; // palec na przycisku: nie podmieniamy go do puszczenia
 let pokoj = null, w = null, poprz = null, ekran = 'start', wybor = null, szukane = '', blad = '', zalegly = false, sieciOk = true, hostOk = true;
 const param = new URLSearchParams(location.search);
 let kodZLinku = (param.get('pokoj') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
-const ja = czytaj(localStorage, 'szpieg-ja') || { nick: '', av: AWATARY[Math.floor(Math.random() * AWATARY.length)] };
+const ja = czytaj(localStorage, 'szpieg-ja') || { nick: '', av: losowyAwatar([]) };
 const zapiszJa = () => localStorage.setItem('szpieg-ja', JSON.stringify(ja));
 
 /* ---------- karta ---------- */
@@ -27,7 +29,9 @@ const karta = new Karta({
   naPuszczenie: () => { if (zalegly) { zalegly = false; rysuj(); } }
 });
 const rozmiarNapisu = t => Math.min(15.5, 118 / Math.max(...t.split(' ').map(s => s.length)), t.length > 16 ? 11.5 : t.includes(' ') && t.length > 10 ? 13.5 : 99);
-const awers = (nad, nazwa, img) => `<small>${nad}</small><b style="--fs:${rozmiarNapisu(zlep(nazwa)).toFixed(1)}">${esc(zlep(nazwa))}</b><div class="obrazki">${img.map(e => im(e)).join('')}</div>`;
+// na karcie także „do”, „na”, „dla” trzymają się następnego słowa, o ile napis się od tego nie zmniejszy
+const zlepK = s => zlep(s).replace(/ (do|na|dla|nad|pod) (\S+)/g, (m, p, x) => p.length + x.length < 10 ? ` ${p}\u00A0${x}` : m);
+const awers = (nad, nazwa, img) => `<small>${nad}</small><b style="--fs:${rozmiarNapisu(zlepK(nazwa)).toFixed(1)}">${zlepK(nazwa).split(' ').map(t => t.includes('\u00A0') ? `<span>${esc(t.replace(/\u00A0/g, ' '))}</span>` : esc(t)).join(' ')}</b><div class="obrazki">${img.map(e => im(e)).join('')}</div>`;
 let kluczKarty = null;
 // obrazek zmniejsza się przy dłuższej nazwie, żeby cały zmieścił się nad zagięciem karty
 function dopasujObrazki() {
@@ -37,13 +41,14 @@ function dopasujObrazki() {
 function wstawKarte() {
   const m = $('.pod', app); if (!m) return;
   if (karta.el.parentNode !== m) { m.append(karta.el); miernik.disconnect(); miernik.observe(m); }
-  const r = m.getBoundingClientRect(), h = Math.max(120, Math.min(r.height - 6, (r.width * .86) / .75, 440));
+  const r = m.getBoundingClientRect(); karta.el.hidden = !w && r.height < 124; // na starcie karta to ozdoba, więc ustępuje komunikatom
+  const h = Math.max(120, Math.min(r.height - 6, (r.width * .86) / .75, 440));
   if (Math.abs(h - (karta.h || 0)) > 1) karta.rozmiar(h * .75, h);
   if (!w) { kluczKarty = null; karta.zajrzal = false; karta.tresc(awers('Karta uchylona!', 'Tak zajrzysz', ['🤫'])); return dopasujObrazki(); }
   const k = w.kod + w.r.klucz;
   if (k !== kluczKarty) { kluczKarty = k; karta.zajrzal = false; karta.podpowiedz = w.faza === 'karty'; }
-  const rz = w.r.kat === 'miejsce' ? 'miejsce' : 'rzecz', c = w.r.karta;
-  karta.tresc(c.szpieg ? awers(`Reszta widzi ${rz}`, 'Szpieg', ['🕵️']) : awers(w.r.kat === 'miejsce' ? 'Miejsce' : 'Rzecz', c.nazwa, c.img));
+  const c = w.r.karta;
+  karta.tresc(c.szpieg ? awers(`Reszta widzi ${w.r.kat}`, 'Szpieg', ['🕵️']) : awers(wielka(w.r.kat), c.nazwa, c.img));
   dopasujObrazki();
 }
 addEventListener('resize', () => { if (!karta.trzymana) wstawKarte(); });
@@ -68,7 +73,12 @@ const ludzie = (kl, ids) => `<div class="gracze ${w.gracze.length > 8 ? 'tlum' :
 const imiona = l => l.length > 4 ? `jeszcze ${l.length} osób` : l.map(p => esc(p.nick)).join(', ');
 const osob = n => `${n} ${n < 5 ? 'osoby' : 'osób'}`;
 const dwoch = () => w.szpiegow === 2 && w.gracze.length >= MIN_DWOCH;
-const opisGry = () => `${{ mix: 'Miejsca i rzeczy', miejsce: 'Tylko miejsca', rzecz: 'Tylko rzeczy' }[w.tryb]}, ${rundN(w.ileRund || w.gracze.length)}, ${dwoch() ? '2 szpiegów' : '1 szpieg'}`;
+const wlaczone = () => w.kategorie || (HASLA[w.tryb] ? [w.tryb] : ['miejsce', 'rzecz']); // drugie: host ze starszą grą
+const opisKategorii = () => {
+  const n = wlaczone().filter(k => KATEGORIE[k]).map(k => KATEGORIE[k][0].toLowerCase());
+  return n.length === Object.keys(KATEGORIE).length ? 'Wszystkie kategorie' : n.length === 1 ? `Tylko ${n[0]}` : wielka(n.join(', ').replace(/, ([^,]*)$/, ' i $1'));
+};
+const opisGry = () => `${zlep(opisKategorii())}<br>${rundN(w.ileRund || w.gracze.length)}, ${dwoch() ? '2 szpiegów' : '1 szpieg'}`;
 const rundN = n => `${n} ${n === 1 ? 'runda' : (n % 10 > 1 && n % 10 < 5 && !(n > 11 && n < 15)) ? 'rundy' : 'rund'}`;
 const spis = l => l.map(p => esc(p.nick)).join(', ').replace(/, ([^,]*)$/, ' i $1');
 const wieKto = l => l.length === 1 ? `${esc(l[0].nick)} wie,` : l.length < 4 ? `${spis(l)} wiedzą,` : `${osob(l.length)} ${l.length < 5 ? 'wiedzą' : 'wie'},`;
@@ -79,21 +89,22 @@ const E = {
     <h1 class="logo">Szpieg</h1>
     ${KARTA}
     ${blad ? `<div class="blad" role="alert">${esc(blad)}</div>` : ''}
-    <div class="kto"><button class="ja" data-a="awatar" aria-label="Zmień postać">${im(ja.av)}</button><input class="pole" id="nick" maxlength="14" placeholder="Twój nick" autocomplete="off" enterkeyhint="done" value="${esc(ja.nick)}" aria-label="Twój nick"></div>
+    <div class="kto"><button class="ja olowek" data-a="awatar" aria-label="Ustaw awatar">${im(ja.av)}</button><div class="obok"><input class="pole" id="nick" maxlength="14" placeholder="Twój nick" autocomplete="off" enterkeyhint="done" value="${esc(ja.nick)}" aria-label="Twój nick"><button class="ustawaw" data-a="awatar">${im('👈')}Ustaw awatar</button></div></div>
     ${kodZLinku.length === 4 ? `<button class="btn" data-a="dolacz" data-kod="${kodZLinku}">Dołącz do pokoju ${kodZLinku}</button><button class="link" data-a="bezlinku">Inny pokój</button>`
       : `<button class="btn" data-a="stworz">Stwórz pokój</button><button class="btn jasny" data-a="mamkod">Mam kod pokoju</button>`}
     ${powrot()}<div class="linki"><button class="link" data-a="zasady">Jak grać</button>${zainstalowana() ? '' : '<button class="link" data-a="instalacja">Zainstaluj grę</button>'}</div>`,
   laczenie: () => `<div class="rosnij"></div><div class="krec"></div><h2 class="srodek">Szukam pokoju ${esc(pokoj?.kod || '')}</h2><p class="srodek cicho">To zwykle trwa kilka sekund.</p><div class="rosnij"></div><button class="link" data-a="przerwij">Wróć</button>`,
   lobby: () => {
-    const n = w.gracze.length, H = host();
+    const n = w.gracze.length, H = host(), J = G(w.ja), czek = w.gracze.filter(p => p.got === false), gosp = `<b>${esc(w.gracze.find(p => p.host)?.nick)}</b>`;
     return `${gora('Kod pokoju')}
     <div class="kodpokoju" aria-label="Kod ${esc(w.kod)}">${[...w.kod].map(l => `<span>${esc(l)}</span>`).join('')}</div>
     <div class="para"><button class="btn jasny" data-a="wyslij">Wyślij link do pokoju</button><button class="btn jasny" data-a="qr" aria-label="Pokaż kod QR">${QRIK}</button></div>
     <p class="srodek licznik"><b>${n} z ${MAX}</b> graczy w pokoju</p>
-    <div class="miejsca rosnij przewin ${n > 7 ? 'duzo' : ''}">${Array.from({ length: Math.min(MAX, Math.max(8, Math.ceil((n + 1) / 4) * 4)) }, (_, i) => w.gracze[i]).map(p => p ? `<div class="osoba ${p.host ? 'host' : ''} ${p.on ? '' : 'off'}"><div class="kolo">${im(p.av)}</div><span>${esc(p.nick)}</span></div>` : '<div class="osoba pusty"><div class="kolo"></div><span>wolne</span></div>').join('')}</div>
+    <div class="miejsca rosnij przewin ${n > 7 ? 'duzo' : ''}">${Array.from({ length: Math.min(MAX, Math.max(8, Math.ceil((n + 1) / 4) * 4)) }, (_, i) => w.gracze[i]).map(p => p ? `<${p.id === w.ja ? 'button data-a="awatar" aria-label="Zmień awatar"' : 'div'} class="osoba ${p.host ? 'host' : p.got ? 'zrob' : ''} ${p.on ? '' : 'off'}"><div class="kolo ${p.id === w.ja && (p.host || !p.got) ? 'olowek' : ''}">${im(p.av)}</div><span>${esc(p.nick)}</span></${p.id === w.ja ? 'button' : 'div'}>` : '<div class="osoba pusty"><div class="kolo"></div><span>wolne</span></div>').join('')}</div>
     ${H ? `<button class="ustaw" data-a="ustawienia"><span><b>Ustawienia gry</b>${opisGry()}</span><span class="zmien">Zmień</span></button>
-      <button class="btn" data-a="start" ${n < MIN ? 'disabled' : ''}>${n < MIN ? `Brakuje jeszcze ${MIN - n === 1 ? 'jednej osoby' : 'dwóch osób'}` : `Rozdaj karty (${osob(n)})`}</button>`
-      : `<p class="srodek">Czekamy, aż <b>${esc(w.gracze.find(p => p.host)?.nick)}</b> rozda karty.<br><span class="cicho">${opisGry()}</span></p>`}`;
+      <button class="btn" data-a="start" ${n < MIN || czek.length ? 'disabled' : ''}>${n < MIN ? `Brakuje jeszcze ${MIN - n === 1 ? 'jednej osoby' : 'dwóch osób'}` : czek.length ? `Czekamy: ${imiona(czek)}` : `Rozdaj karty (${osob(n)})`}</button>`
+      : `<p class="srodek cicho">${opisGry()}</p>${J.got === false ? '<button class="btn" data-a="gotow" data-v="1">Potwierdzam gotowość</button>'
+        : `<p class="srodek">${J.got ? 'Gotowość potwierdzona. ' : ''}${n < MIN ? `Potrzeba co najmniej ${MIN} osób.` : czek.length ? `Czekamy: ${imiona(czek)}` : `Czekamy, aż ${gosp} rozda karty.`}</p>${J.got ? '<button class="link" data-a="gotow" data-v="">Jeszcze chwila</button>' : ''}`}`}`;
   },
   karty: () => {
     const got = w.r.gotowi.includes(w.ja), brak = w.gracze.filter(p => !w.r.gotowi.includes(p.id));
@@ -148,7 +159,7 @@ const E = {
       niezgadl: [dw ? 'Obaj szpiedzy wpadli!' : 'Szpieg wpadł!', `Strzał: ${esc(x.strzal?.nazwa || '')}. Nie tym razem.`], pudlo: [`${S.length > 1 ? 'Szpiedzy to' : 'Szpieg to'} ${S.map(p => esc(p.nick)).join(' i ')}!`, tresc], pominieta: ['Runda przerwana', 'Nikt nie dostaje punktów.'] }[x.typ];
     const L = [...w.gracze].sort((a, b) => b.pkt - a.pkt), ost = x.ostatnia, got = x.dalej.includes(w.ja), brak = w.gracze.filter(p => p.on && !x.dalej.includes(p.id));
     return `${gora(rundaT())}<div class="ogl alarm"><h2>${t}</h2><p>${o}</p></div>
-    <div class="odkryte"><div><small>${S.length > 1 ? 'Szpiedzy' : 'Szpieg'}</small><span class="dwoje">${S.map(p => im(p.av)).join('')}</span>${S.map(p => esc(p.nick)).join(' i ')}</div><div><small>${w.r.kat === 'miejsce' ? 'Miejsce' : 'Rzecz'}</small>${im(x.haslo.img[0])}${esc(x.haslo.nazwa)}</div></div>
+    <div class="odkryte"><div><small>${S.length > 1 ? 'Szpiedzy' : 'Szpieg'}</small><span class="dwoje">${S.map(p => im(p.av)).join('')}</span>${S.map(p => esc(p.nick)).join(' i ')}</div><div><small>${wielka(w.r.kat)}</small>${im(x.haslo.img[0])}${esc(x.haslo.nazwa)}</div></div>
     <div class="listaosob rosnij przewin">${L.map(p => { const z = x.zm[p.id], gl = GL.find(g => g.kto === p.id); return `<div class="wiersz ${p.id === w.ja ? 'ty' : ''}">${im(p.av)}<span class="imie">${esc(p.nick)}${gl ? `<small>głos: ${esc(G(gl.cel).nick)}${gl.ok ? ', trafiony' : ', pudło'}</small>` : ''}</span>${!ost && x.dalej.includes(p.id) ? '<i class="tak" role="img" aria-label="gotowe"></i>' : ''}${z ? `<span class="zm ${z < 0 ? 'minus' : ''}">${z > 0 ? '+' : '−'}${Math.abs(z)}</span>` : ''}<span class="suma">${p.pkt}</span></div>`; }).join('')}</div>
     ${ost ? (host() ? '<button class="btn" data-a="dalej">Pokaż wyniki końcowe</button>' : '<p class="srodek">Za chwilę wyniki końcowe.</p>')
       : x.odlicz ? '<div class="odlicz" role="timer"><span>Następna runda za</span><b id="odlicz">5</b></div>'
@@ -173,7 +184,7 @@ function powrot() {
 
 let ostHtml = '';
 function rysuj() {
-  if (karta.trzymana) { zalegly = true; return; }
+  if (karta.trzymana || dotyk) { zalegly = true; return; }
   const html = E[ekran]();
   if (html !== ostHtml) {
     const lista = $('.przewin', app), sc = lista?.scrollTop, stary = app.dataset.e, n = $('#nick');
@@ -225,6 +236,7 @@ function listaHasel() {
 function wpisano(t) { szukane = t; wybor = null; listaHasel(); $('#lista').scrollTop = 0; }
 
 /* ---------- pokój ---------- */
+const wszyscyGotowi = v => v?.faza === 'lobby' && v.gracze.length >= MIN && v.gracze.every(p => p.got !== false);
 function naWidok(v) {
   poprz = w; w = v;
   if (!poprz || poprz.faza !== v.faza || poprz.r?.klucz !== v.r?.klucz) {
@@ -238,6 +250,8 @@ function naWidok(v) {
     }
   }
   if (v.faza === 'decyzja' && poprz?.faza === 'decyzja' && v.r.wiedza.length > poprz.r.wiedza.length) { D.graj('alarm'); D.wibruj([90, 60, 90, 60, 200]); }
+  if (v.faza === 'lobby' && v.gracze.find(p => p.id === v.ja)?.host && wszyscyGotowi(v) && !wszyscyGotowi(poprz)) { D.graj('ty'); D.wibruj([40, 50, 40]); }
+  if (v.faza === 'lobby' && poprz && poprz.faza !== 'lobby' && !host()) toast('Nowa gra. Potwierdź gotowość.');
   if (v.faza === 'glosowanie' && wybor && !v.gracze.some(p => p.id == wybor)) wybor = null;
   if (v.faza === 'pytania' && v.r.kolej[v.r.idx] === v.ja && (poprz?.r?.nrPyt !== v.r.nrPyt || poprz?.faza !== 'pytania')) { D.graj('ty'); D.wibruj([40, 50, 40]); }
   if (ekran !== v.faza) ekran = v.faza;
@@ -256,7 +270,7 @@ function tykaj() {
 setInterval(tykaj, 100);
 function zapiszGoscia() { const j = JSON.stringify({ czas: Date.now(), kod: pokoj.kod, pid: pokoj.pid }); try { sessionStorage.setItem('szpieg-gosc', j); localStorage.setItem('szpieg-gosc', j); } catch {} }
 const zapomnij = () => { for (const m of [sessionStorage, localStorage]) for (const k of ['szpieg-gosc', 'szpieg-host']) m.removeItem(k); };
-const BLEDY = { brak: 'Nie widzę takiego pokoju. Sprawdź kod i czy host ma otwartą grę.', siec: 'Nie mogę połączyć się z siecią. Sprawdź internet i spróbuj ponownie.', zajety: 'Ten nick jest już zajęty w tym pokoju. Wybierz inny.', trwa: 'W tym pokoju trwa już gra. Dołączysz, gdy się skończy.', pelny: `Pokój jest pełny (${MAX} osób).`, usuniety: 'Host usunął Cię z pokoju.', koniec: 'Host zamknął pokój.', nick: 'Wpisz swój nick, żeby zagrać.' };
+const BLEDY = { brak: 'Nie widzę takiego pokoju. Sprawdź kod i czy host ma otwartą grę.', siec: 'Nie mogę połączyć się z siecią. Sprawdź internet i spróbuj ponownie.', zajety: 'Ten nick jest już zajęty w tym pokoju. Wybierz inny.', trwa: 'Inni już szukają szpiega, musisz poczekać. Rozłączyło Cię? Wpisz ten sam nick.', polaczony: 'Gracz z tym nickiem wciąż jest połączony. Jeśli to Ty, spróbuj ponownie za 15 sekund.', pelny: `Pokój jest pełny (${MAX} osób).`, usuniety: 'Host usunął Cię z pokoju.', koniec: 'Host zamknął pokój.', nick: 'Wpisz swój nick, żeby zagrać.' };
 function naStart(b = '') { pokoj = null; w = poprz = null; blad = b; karta.podpowiedz = true; pasek(); idz('start'); }
 function stanSieci() {
   if (!pokoj || !w) return pasek();
@@ -274,7 +288,7 @@ function dolacz(kod, pid) {
   if (!pid) zapomnij();
   blad = ''; sieciOk = hostOk = true;
   pokoj = new Gosc({ kod, nick: ja.nick, av: ja.av, pid, naWidok,
-    naBlad: b => { if (['usuniety', 'koniec', 'trwa'].includes(b)) zapomnij(); zamknij(); naStart(BLEDY[b] || 'Coś poszło nie tak. Spróbuj ponownie.'); if (b === 'zajety' || b === 'nick') { kodZLinku = kod; rysuj(); } },
+    naBlad: b => { if (['usuniety', 'koniec', 'trwa'].includes(b)) zapomnij(); zamknij(); naStart(BLEDY[b] || 'Coś poszło nie tak. Spróbuj ponownie.'); if (['zajety', 'nick', 'polaczony', 'trwa'].includes(b)) { kodZLinku = kod; rysuj(); } },
     naSiec: ok => { sieciOk = ok; stanSieci(); }, naHosta: ok => { if (ok !== hostOk) { hostOk = ok; stanSieci(); } } });
   idz('laczenie');
 }
@@ -297,7 +311,7 @@ const zamknij = () => { $('.tlo video')?.pause(); $('.tlo')?.remove(); };
 let pasT;
 function pasek(t) { clearTimeout(pasT); $('.pasek')?.remove(); if (t) { const p = document.createElement('div'); p.className = 'pasek'; p.setAttribute('role', 'status'); p.textContent = t; document.body.append(p); } }
 function toast(t) { pasek(t); pasT = setTimeout(stanSieci, 2600); }
-const ZASADY = `<h2>Jak grać</h2><button class="btn jasny" data-a="film"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.640A1 1 0 0 0 7 4.5z"/></svg>Obejrzyj film (1,5 min)</button><ol><li>Każdy zagląda do swojej karty. Wszyscy widzą to samo miejsce lub tę samą rzecz. Szpieg widzi tylko, że jest szpiegiem.</li><li>Gra losuje pytania. Widzą je wszyscy, ale odpowiada na głos tylko wskazana osoba. Odpowiadaj prawdziwie, ale nie zdradzaj za dużo.</li><li>Gdy każdy odpowie na jedno pytanie, wybierasz: „wiem, kto jest szpiegiem” albo „grajmy dalej”. Wiedzieć może kilka osób naraz.</li><li>Gdy wszyscy się zdecydują, ci, którzy wiedzą, głosują po cichu, a gra odkrywa głosy razem. Jeśli nikt nie wie, rusza kolejna kolejka.</li><li>Szpieg może odgadnąć hasło tylko przed głosowaniem. Wpisuje początek nazwy i wybiera hasło z pełnej listy. Ma jeden strzał.</li><li>Po rundzie każdy klika „Gotowe”. Gdy klikną wszyscy, po 5 sekundach rusza następna.</li><li>Host ustawia liczbę rund i szpiegów. Dwóch szpiegów można wybrać od 5 osób.</li></ol><h2 style="font-size:24px">Punkty</h2><ul><li>Trafny głos: +1 dla Ciebie. Szpieg traci 1 punkt, nieważne, ile osób go wskazało.</li><li>Pudło: −1 dla Ciebie. Jeśli nikt nie trafi, szpieg dostaje +1.</li><li>Po głosowaniu wszyscy widzą, kto był szpiegiem.</li><li>Szpieg odgaduje hasło: +2. Nie trafia: −1.</li><li>Dwóch szpiegów: nie wiedzą o sobie. Gdy jeden wpadnie, runda trwa, aż wpadnie drugi albo odgadnie hasło. Choć jedno pudło też kończy rundę, a +1 dostaje każdy nieodkryty szpieg.</li></ul>`;
+const ZASADY = `<h2>Jak grać</h2><button class="btn jasny" data-a="film"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.640A1 1 0 0 0 7 4.5z"/></svg>Obejrzyj film (1,5 min)</button><ol><li>W poczekalni każdy potwierdza gotowość, a host rozdaje karty. To zamyka pokój: wrócić może tylko ktoś, kogo rozłączyło.</li><li>Każdy zagląda do swojej karty. Wszyscy widzą to samo hasło, na przykład miejsce, rzecz albo zawód. Szpieg widzi tylko, że jest szpiegiem.</li><li>Gra losuje pytania. Widzą je wszyscy, ale odpowiada na głos tylko wskazana osoba. Odpowiadaj prawdziwie, ale nie zdradzaj za dużo.</li><li>Gdy każdy odpowie na jedno pytanie, wybierasz: „wiem, kto jest szpiegiem” albo „grajmy dalej”. Wiedzieć może kilka osób naraz.</li><li>Gdy wszyscy się zdecydują, ci, którzy wiedzą, głosują po cichu, a gra odkrywa głosy razem. Jeśli nikt nie wie, rusza kolejna kolejka.</li><li>Szpieg może odgadnąć hasło tylko przed głosowaniem. Wpisuje początek nazwy i wybiera hasło z pełnej listy. Ma jeden strzał.</li><li>Po rundzie każdy klika „Gotowe”. Gdy klikną wszyscy, po 5 sekundach rusza następna.</li><li>Host wybiera kategorie, liczbę rund i szpiegów. Dwóch szpiegów można wybrać od 5 osób.</li><li>Host może w menu zacząć grę od nowa. Wtedy do pokoju mogą dołączyć nowe osoby.</li></ol><h2 style="font-size:24px">Punkty</h2><ul><li>Trafny głos: +1 dla Ciebie. Szpieg traci 1 punkt, nieważne, ile osób go wskazało.</li><li>Pudło: −1 dla Ciebie. Jeśli nikt nie trafi, szpieg dostaje +1.</li><li>Po głosowaniu wszyscy widzą, kto był szpiegiem.</li><li>Szpieg odgaduje hasło: +2. Nie trafia: −1.</li><li>Dwóch szpiegów: nie wiedzą o sobie. Gdy jeden wpadnie, runda trwa, aż wpadnie drugi albo odgadnie hasło. Choć jedno pudło też kończy rundę, a +1 dostaje każdy nieodkryty szpieg.</li></ul>`;
 function menu() {
   const H = host(), gra = !['lobby', 'koniec', 'wynik'].includes(w.faza);
   arkusz(`<h2>Pokój ${esc(w.kod)}</h2>
@@ -305,7 +319,7 @@ function menu() {
     <button class="btn jasny" data-a="dzwiek">${im(D.wlaczony() ? '🔊' : '🔇')}Dźwięk: ${D.wlaczony() ? 'włączony' : 'wyłączony'}</button>
     ${zainstalowana() ? '' : '<button class="btn jasny" data-a="instalacja">Zainstaluj grę</button>'}
     ${H && gra ? '<button class="btn jasny" data-a="pomin">Przerwij rundę bez punktów</button>' : ''}
-    ${H && w.faza !== 'lobby' ? '<button class="btn jasny" data-a="lobby">Wróć wszyscy do poczekalni</button>' : ''}
+    ${H && w.faza !== 'lobby' ? `<button class="btn jasny" data-a="${w.faza === 'koniec' ? 'lobby' : 'odnowa'}">Zacznij grę od nowa</button>` : ''}
     ${H && w.gracze.length > 1 ? '<button class="btn jasny" data-a="usuwanie">Usuń gracza</button>' : ''}
     <button class="btn jasny" data-a="wyjdz">${H ? 'Zamknij pokój' : 'Wyjdź z pokoju'}</button><p class="srodek cicho">Połączenie: ${pokoj.siec.opis()}</p>`);
 }
@@ -337,11 +351,13 @@ function instalacja(s) {
     <p class="cicho">W zainstalowanej grze dołączysz przyciskiem „Mam kod pokoju”.</p></div>`);
 }
 
+const zajete = () => w ? w.gracze.filter(p => p.id !== w.ja).map(p => p.av) : []; // awatary innych w pokoju
 const A = {
   instalacja: d => { const n = $('#nick'); if (n) ja.nick = n.value; instalacja(d.s || system()); },
   instaluj: async () => { const z = zacheta; if (!z) return; zacheta = null; z.prompt(); await z.userChoice; if ($('.instal')) instalacja('android'); },
-  awatar: () => { const n = $('#nick'); if (n) ja.nick = n.value; arkusz(`<h2>Wybierz postać</h2><div class="awatary">${AWATARY.map(a => `<button data-a="av" data-av="${a}" class="${a === ja.av ? 'wyb' : ''}">${im(a)}</button>`).join('')}</div>`); },
-  av: d => { ja.av = d.av; zapiszJa(); zamknij(); rysuj(); },
+  awatar: () => { const n = $('#nick'); if (n) ja.nick = n.value; const moj = w ? G(w.ja).av : ja.av, zaj = zajete();
+    arkusz(`<h2>Wybierz awatar</h2><div class="wybor przewin">${Object.entries(AWATARY_GRUPY).map(([n, L]) => `<h3>${n}</h3><div class="awatary">${L.map(a => `<button data-a="av" data-av="${a}" ${a === moj ? 'class="wyb"' : zaj.includes(a) ? 'disabled' : ''}>${im(a)}</button>`).join('')}</div>`).join('')}</div>`); },
+  av: d => { if (zajete().includes(d.av)) return toast('Ten awatar ma już ktoś inny.'); ja.av = d.av; zapiszJa(); zamknij(); if (w) akcja({ typ: 'awatar', av: d.av }); else rysuj(); },
   stworz: () => { if (mamNick()) zaloz(); },
   mamkod: () => { if (mamNick()) { arkusz('<h2>Wpisz kod</h2><p>Cztery litery z ekranu hosta.</p><input class="pole kod" id="kod" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-label="Kod pokoju"><button class="btn" data-a="dolacz">Dołącz</button>'); $('#kod').focus(); } },
   dolacz: d => { const k = (d.kod || $('#kod')?.value || '').toUpperCase().replace(/[^A-Z]/g, ''); if (k.length !== 4) return toast('Kod ma cztery litery.'); if (mamNick()) { zamknij(); dolacz(k); } },
@@ -353,12 +369,13 @@ const A = {
   qr: async () => { const { default: qrcode } = await import('../lib/qrcode.mjs'); const q = qrcode(0, 'M'); q.addData(adres()); q.make(); arkusz(`<h2 class="srodek">Zeskanuj aparatem</h2><div class="qr">${q.createSvgTag({ cellSize: 6, margin: 0, scalable: true })}</div><p class="srodek">albo wpisz kod <b>${esc(w.kod)}</b></p>`); },
   ustawienia: () => {
     const seg = (a, L, akt) => `<div class="tryb" style="grid-template-columns:repeat(${L.length},1fr)">${L.map(([v, o, off]) => `<button data-a="${a}" data-v="${v}" aria-pressed="${v === akt}" ${off ? 'disabled' : ''}>${o}</button>`).join('')}</div>`, n = w.gracze.length;
-    arkusz(`<h2>Ustawienia gry</h2><h3>Co losujemy</h3>${seg('tryb', [['mix', 'Wszystko'], ['miejsce', 'Miejsca'], ['rzecz', 'Rzeczy']], w.tryb)}
+    const t = `<h2>Ustawienia gry</h2><h3>Co losujemy</h3><div class="kateg">${Object.entries(KATEGORIE).map(([k, [nazwa, e, opis]]) => `<button data-a="kategoria" data-v="${k}" aria-pressed="${w.kategorie.includes(k)}">${im(e)}<span>${nazwa}${opis ? `<small>${opis}</small>` : ''}</span><i></i></button>`).join('')}</div>
       <h3>Ile rund</h3>${seg('rundy', RUNDY.map(r => [r, r || 'Tyle co osób']), w.ileRund)}
       <h3>Ilu szpiegów</h3>${seg('szpiegow', [[1, '1 szpieg'], [2, '2 szpiegów', n < MIN_DWOCH]], dwoch() ? 2 : 1)}
-      <p class="cicho">${n < MIN_DWOCH ? 'Dwóch szpiegów można wybrać od 5 osób.' : 'Dwaj szpiedzy nie wiedzą o sobie nawzajem.'}</p>`);
+      <p class="cicho">${n < MIN_DWOCH ? 'Dwóch szpiegów można wybrać od 5 osób.' : 'Dwaj szpiedzy nie wiedzą o sobie nawzajem.'}</p>`, stary = $('.ustawki');
+    if (stary) stary.innerHTML = t; else arkusz(`<div class="ustawki">${t}</div>`); // zmiana bez ponownego wysuwania
   },
-  tryb: d => { akcja({ typ: 'tryb', tryb: d.v }); A.ustawienia(); }, rundy: d => { akcja({ typ: 'rundy', ile: +d.v }); A.ustawienia(); }, szpiegow: d => { akcja({ typ: 'szpiegow', ile: +d.v }); A.ustawienia(); }, start: () => akcja({ typ: 'start' }), gotowy: () => akcja({ typ: 'gotowy' }),
+  kategoria: d => { if (w.kategorie.length === 1 && w.kategorie[0] === d.v) return toast('Zostaw chociaż jedną kategorię.'); akcja({ typ: 'kategoria', kat: d.v }); A.ustawienia(); }, rundy: d => { akcja({ typ: 'rundy', ile: +d.v }); A.ustawienia(); }, szpiegow: d => { akcja({ typ: 'szpiegow', ile: +d.v }); A.ustawienia(); }, start: () => akcja({ typ: 'start' }), gotowy: () => akcja({ typ: 'gotowy' }),
   odp: () => akcja({ typ: 'odp', nr: w.r.nrPyt }), inne: () => akcja({ typ: 'inne', nr: w.r.nrPyt }), pas: () => akcja({ typ: 'pas', k: w.r.kolejka }),
   wiem: () => { if (w.r.karta.szpieg) arkusz(`<h2>Na pewno wiesz?</h2><p>Wszyscy zobaczą, że jesteś szpiegiem. Trafisz: +2 punkty. Nie trafisz: −1.</p><button class="btn" data-a="wiem2">Tak, zgaduję</button>`); else akcja({ typ: 'wiem' }); },
   wiem2: () => { zamknij(); akcja({ typ: 'wiem' }); },
@@ -375,10 +392,15 @@ const A = {
   menu, zasady: () => arkusz(ZASADY), zamknij, dzwiek: () => { D.przelacz(); menu(); },
   usuwanie: () => arkusz(`<h2>Kogo usunąć?</h2><div class="listaosob">${w.gracze.filter(p => !p.host).map(p => `<button data-a="wyrzuc" data-id="${p.id}">${im(p.av)}${esc(p.nick)}</button>`).join('')}</div>`),
   wyrzuc: d => { zamknij(); akcja({ typ: 'wyrzuc', kogo: +d.id }); },
-  wyjdz: () => arkusz(`<h2>${host() ? 'Zamknąć pokój?' : 'Wyjść z pokoju?'}</h2><p>${host() ? 'Gra skończy się dla wszystkich.' : 'Twoje punkty przepadną.'}</p><button class="btn" data-a="wyjdz2">${host() ? 'Zamknij pokój' : 'Wyjdź z pokoju'}</button>`),
+  odnowa: () => arkusz('<h2>Zacząć od nowa?</h2><p>Wszyscy wrócą do poczekalni, a punkty się wyzerują. Do pokoju będą mogli dołączyć nowi gracze.</p><button class="btn" data-a="lobby">Zacznij od nowa</button>'),
+  gotow: d => akcja({ typ: 'gotow', tak: !!d.v }),
+  wyjdz: () => arkusz(`<h2>${host() ? 'Zamknąć pokój?' : 'Wyjść z pokoju?'}</h2><p>${host() ? 'Gra skończy się dla wszystkich.' : w.faza === 'lobby' ? 'Możesz wrócić, dopóki host nie rozda kart.' : 'Twoje punkty przepadną i do tej gry już nie wrócisz.'}</p><button class="btn" data-a="wyjdz2">${host() ? 'Zamknij pokój' : 'Wyjdź z pokoju'}</button>`),
   wyjdz2: () => { zamknij(); pokoj?.wyjdz(); zapomnij(); kodZLinku = ''; history.replaceState(null, '', location.pathname); naStart(); }
 };
-document.addEventListener('click', e => { D.odblokuj(); const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a]?.(b.dataset); });
+const pusc = () => { clearTimeout(dotT); dotyk = false; if (zalegly && !karta.trzymana) { zalegly = false; rysuj(); } };
+document.addEventListener('pointerdown', e => { if (e.target.closest?.('[data-a]')) { dotyk = true; clearTimeout(dotT); dotT = setTimeout(pusc, 1500); } });
+for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, () => { if (dotyk) { clearTimeout(dotT); dotT = setTimeout(pusc, 80); } });
+document.addEventListener('click', e => { D.odblokuj(); dotyk = false; const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a]?.(b.dataset); pusc(); });
 document.addEventListener('keydown', e => { if (e.key === 'Enter') { if (e.target.id === 'kod') A.dolacz({}); if (e.target.id === 'nick') e.target.blur(); if (e.target.id === 'szukaj') { const t = $('#lista').querySelectorAll('button'); if (szukane.trim() && t.length === 1) wybor = t[0].dataset.w; e.target.blur(); listaHasel(); } } if (e.key === 'Escape') zamknij(); });
 document.addEventListener('input', e => { if (e.target.id === 'szukaj') wpisano(e.target.value); });
 
@@ -402,7 +424,7 @@ document.fonts?.ready.then(() => { if (!karta.trzymana) wstawKarte(); });
 
 if ('serviceWorker' in navigator && !param.has('serwer')) {
   navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(r => {
-    const obr = new Set([...HASLA.miejsce, ...HASLA.rzecz].flatMap(h => h.img).concat(AWATARY, IKONY).map(plik));
+    const obr = new Set(Object.values(HASLA).flat().flatMap(h => h.img).concat(AWATARY, IKONY, Object.values(KATEGORIE).map(k => k[1])).map(plik));
     setTimeout(() => r.active?.postMessage([...obr]), 3000);
   }).catch(() => {});
 }

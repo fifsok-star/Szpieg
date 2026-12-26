@@ -1,19 +1,25 @@
 // Zasady gry. Działa tylko u hosta; reszta graczy dostaje gotowy widok bez cudzych sekretów.
-import { HASLA, AWATARY } from './hasla.js';
+import { HASLA, AWATARY, KATEGORIE, BAZOWE, losowyAwatar } from './hasla.js';
 import { PYTANIA } from './pytania.js';
 
+export const WERSJA = 3; // zmień, gdy zmienią się listy haseł: gość z inną wersją dostanie krótką listę od hosta
 export const MAX = 16, MIN = 3, LISTA = 24, MIN_DWOCH = 5, RUNDY = [3, 5, 8, 0]; // 0 = tyle rund, ilu graczy
+const Z_GOTOWOSCIA = 3; // gość ze starszą grą nie ma przycisku gotowości, więc go nie blokujemy
 const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
 const tasuj = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const wsp = s => String(s).trim().toLocaleLowerCase('pl');
 
 export function nowaGra(kod) {
-  return { kod, faza: 'lobby', tryb: 'mix', ileRund: 0, szpiegow: 1, gracze: [], nast: 1, runda: 0, rund: 0, r: null, uzyteHasla: [], uzytePyt: { miejsce: [], rzecz: [] } };
+  return { kod, faza: 'lobby', kategorie: [...BAZOWE], worek: [], ileRund: 0, szpiegow: 1, gracze: [], nast: 1, runda: 0, rund: 0, r: null, uzyteHasla: [], uzytePyt: {} };
 }
 
 export class Silnik {
   constructor(stan) {
-    this.s = stan; stan.ileRund ??= 0; stan.szpiegow ??= 1;
+    this.s = stan; stan.ileRund ??= 0; stan.szpiegow ??= 1; stan.worek ??= [];
+    if (HASLA[stan.tryb]) stan.kategorie = [stan.tryb]; // dawny wybór: tylko miejsca albo tylko rzeczy
+    delete stan.tryb;
+    stan.kategorie = (stan.kategorie || []).filter(k => HASLA[k]); if (!stan.kategorie.length) stan.kategorie = [...BAZOWE];
+    for (const k in KATEGORIE) stan.uzytePyt[k] ??= [];
     const r = stan.r; // gra zapisana w starszej wersji
     if (r && !r.szpiedzy) { r.szpiedzy = [r.szpieg]; r.jawni = []; r.zm = r.wynik?.zm || {}; r.wpadka = null; }
     if (r && !r.wiedza) { r.wiedza = []; r.glosy = {}; if (stan.faza === 'wskazuje') { stan.faza = 'decyzja'; r.kto = null; } }
@@ -32,10 +38,10 @@ export class Silnik {
     const ten = s.gracze.find(q => wsp(q.nick) === wsp(nick));
     // ktoś wraca z nowego okna pod tym samym nickiem
     if (ten && !ten.on && !ten.host) { ten.pid = pid; ten.on = true; ten.n = 0; return { ok: true, p: ten }; }
-    if (ten) return { blad: 'zajety' };
-    if (s.faza !== 'lobby') return { blad: 'trwa' };
+    if (ten) return { blad: s.faza === 'lobby' ? 'zajety' : 'polaczony' };
+    if (s.faza !== 'lobby') return { blad: 'trwa' }; // rozdanie kart zamyka pokój, wracają tylko rozłączeni
     if (s.gracze.length >= MAX) return { blad: 'pelny' };
-    if (!AWATARY.includes(av) || s.gracze.some(q => q.av === av)) av = tasuj(AWATARY.filter(a => !s.gracze.some(q => q.av === a)))[0];
+    if (!AWATARY.includes(av) || s.gracze.some(q => q.av === av)) av = losowyAwatar(s.gracze.map(q => q.av));
     p = { id: s.nast++, pid, nick, av, pkt: 0, bylSzpiegiem: 0, on: true, host: !s.gracze.length, n: 0 };
     s.gracze.push(p);
     return { ok: true, p };
@@ -65,10 +71,13 @@ export class Silnik {
     return true;
   }
 
+  // każdy gość potwierdza gotowość w poczekalni; host robi to, rozdając karty
+  gotowy(p) { return !!(p.host || p.got || !(p.wer >= Z_GOTOWOSCIA)); }
+
   start() {
     const s = this.s;
-    if (s.gracze.length < MIN) return false;
-    s.gracze.forEach(p => { p.pkt = 0; p.bylSzpiegiem = 0; });
+    if (s.gracze.length < MIN || !s.gracze.every(p => this.gotowy(p))) return false;
+    s.gracze.forEach(p => { p.pkt = 0; p.bylSzpiegiem = 0; p.got = false; });
     s.runda = 0; s.rund = s.ileRund || s.gracze.length;
     this.rozdaj();
     return true;
@@ -77,7 +86,7 @@ export class Silnik {
   rozdaj(info = null) {
     const s = this.s;
     s.runda++;
-    const kat = s.tryb === 'mix' ? (rnd(2) ? 'miejsce' : 'rzecz') : s.tryb;
+    const kat = this.kategoria();
     let pula = HASLA[kat].filter(h => !s.uzyteHasla.includes(h.id));
     if (pula.length < 10) { s.uzyteHasla = s.uzyteHasla.filter(x => !x.startsWith(kat)); pula = HASLA[kat]; }
     const haslo = pula[rnd(pula.length)];
@@ -94,6 +103,14 @@ export class Silnik {
     s.r = { kat, haslo: haslo.id, szpiedzy, ilu: szpiedzy.length, jawni: [], zm: {}, wpadka: null, gotowi: [], kolej: [], idx: 0, kolejka: 0, pyt: null, nrPyt: 0,
       pas: [], wiedza: [], glosy: {}, kto: null, lista: null, wynik: null, info };
     s.faza = 'karty';
+  }
+
+  // kategorie idą kolejno z potasowanego worka, więc każda włączona się pojawi
+  kategoria() {
+    const s = this.s, ost = s.r?.kat;
+    s.worek = s.worek.filter(k => s.kategorie.includes(k));
+    if (!s.worek.length) { s.worek = tasuj(s.kategorie); if (s.worek[0] === ost) s.worek.push(s.worek.shift()); }
+    return s.worek.shift();
   }
 
   kolejka() {
@@ -186,10 +203,15 @@ export class Silnik {
     if (!p) return false;
     const F = s.faza;
     switch (a.typ) {
-      case 'awatar': if (F !== 'lobby') return false; p.av = String(a.av).slice(0, 8); return true;
-      case 'tryb': if (!p.host || F !== 'lobby' || !['mix', 'miejsce', 'rzecz'].includes(a.tryb)) return false; s.tryb = a.tryb; return true;
+      case 'awatar': if (F !== 'lobby' || !AWATARY.includes(a.av) || s.gracze.some(q => q.av === a.av)) return false; p.av = a.av; return true;
+      case 'kategoria': { // włącza lub wyłącza, ostatnia zostaje włączona
+        const wsz = Object.keys(KATEGORIE), k = wsz.filter(x => s.kategorie.includes(x) !== (x === a.kat));
+        if (!p.host || F !== 'lobby' || !wsz.includes(a.kat) || !k.length) return false;
+        s.kategorie = k; s.worek = []; return true;
+      }
       case 'rundy': if (!p.host || F !== 'lobby' || !RUNDY.includes(a.ile)) return false; s.ileRund = a.ile; return true;
       case 'szpiegow': if (!p.host || F !== 'lobby' || ![1, 2].includes(a.ile)) return false; s.szpiegow = a.ile; return true;
+      case 'gotow': if (F !== 'lobby' || p.host || !!p.got === !!a.tak) return false; p.got = !!a.tak; return true;
       case 'start': return p.host && F === 'lobby' && this.start();
       case 'gotowy': if (F !== 'karty' || r.gotowi.includes(id)) return false; r.gotowi.push(id); this.sprawdz(); return true;
       case 'odp': // odpowiadający kończy, host może pomóc
@@ -203,7 +225,7 @@ export class Silnik {
         if (F !== 'decyzja' || r.jawni.includes(id)) return false;
         if (r.szpiedzy.includes(id)) {
           r.kto = id; r.wpadka = null; r.info = null;
-          r.lista = p.host || p.wer > 1 ? null : this.krotkaLista();
+          r.lista = p.host || p.wer === WERSJA ? null : this.krotkaLista();
           s.faza = 'zgaduje';
         } else {
           if (r.wiedza.includes(id)) return false;
@@ -232,7 +254,7 @@ export class Silnik {
       case 'wyrzuc': return p.host && this.usun(a.kogo);
       case 'wychodze': return this.usun(id);
       case 'lobby': if (!p.host || F === 'lobby') return false;
-        s.faza = 'lobby'; s.r = null; s.gracze.forEach(q => { q.pkt = 0; q.bylSzpiegiem = 0; }); return true;
+        s.faza = 'lobby'; s.r = null; s.gracze.forEach(q => { q.pkt = 0; q.bylSzpiegiem = 0; q.got = false; }); return true;
     }
     return false;
   }
@@ -248,8 +270,8 @@ export class Silnik {
 
   widok(id) {
     const s = this.s, r = s.r, p = this.g(id);
-    const v = { kod: s.kod, faza: s.faza, ja: id, tryb: s.tryb, ileRund: s.ileRund, szpiegow: s.szpiegow, runda: s.runda, rund: s.rund,
-      gracze: s.gracze.map(({ id, nick, av, pkt, on, host }) => ({ id, nick, av, pkt, on, host })) };
+    const v = { kod: s.kod, faza: s.faza, ja: id, kategorie: s.kategorie, tryb: 'mix', ileRund: s.ileRund, szpiegow: s.szpiegow, runda: s.runda, rund: s.rund,
+      gracze: s.gracze.map(p => ({ id: p.id, nick: p.nick, av: p.av, pkt: p.pkt, on: p.on, host: p.host, ...(s.faza === 'lobby' && { got: this.gotowy(p) }) })) };
     if (!r || !p) return v;
     const szp = r.szpiedzy.includes(id), pok = h => { const { nazwa, img } = HASLA[r.kat].find(x => x.id === h); return { id: h, nazwa, img }; };
     v.r = { klucz: s.runda + ':' + r.haslo.length + ':' + s.uzyteHasla.length, kat: r.kat, info: r.info, gotowi: r.gotowi, kolej: r.kolej, idx: r.idx, kolejka: r.kolejka,

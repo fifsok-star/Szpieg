@@ -1,5 +1,5 @@
 // Host prowadzi grę, goście wysyłają akcje i dostają swój widok.
-import { Silnik, nowaGra } from './silnik.js';
+import { Silnik, nowaGra, WERSJA } from './silnik.js';
 import { Siec, temat, klucz, szyfruj, odszyfruj, los } from './siec.js';
 
 const LITERY = 'ABCDEFGHJKLMNPRSTUWXYZ';
@@ -42,10 +42,10 @@ export class Host {
     }
     if (!p.on) { p.on = true; zm = true; }
     this.widziany[p.id] = Date.now();
-    if (m.t === 'hej') p.wer = m.wer || 1;
+    if (m.t === 'hej' && p.wer !== (m.wer || 1)) { p.wer = m.wer || 1; zm = true; }
     if (m.t === 'akcja' && m.n > p.n) {
       p.n = m.n;
-      if (['tryb', 'rundy', 'szpiegow', 'start', 'bezczekania', 'pomin', 'wyrzuc', 'lobby'].includes(m.a?.typ)) return;
+      if (['kategoria', 'rundy', 'szpiegow', 'start', 'bezczekania', 'pomin', 'wyrzuc', 'lobby'].includes(m.a?.typ)) return;
       if (this.gra.akcja(p.id, m.a)) zm = true;
     }
     if (zm) this.zmiana(); else this.wyslijDo(p);
@@ -69,7 +69,7 @@ export class Host {
     try {
       const j = JSON.stringify({ czas: Date.now(), stan: s });
       sessionStorage.setItem('szpieg-host', j); localStorage.setItem('szpieg-host', j);
-      localStorage.setItem(HISTORIA, JSON.stringify({ uzyteHasla: s.uzyteHasla, uzytePyt: s.uzytePyt, tryb: s.tryb, ileRund: s.ileRund, szpiegow: s.szpiegow }));
+      localStorage.setItem(HISTORIA, JSON.stringify({ uzyteHasla: s.uzyteHasla, uzytePyt: s.uzytePyt, kategorie: s.kategorie, ileRund: s.ileRund, szpiegow: s.szpiegow }));
     } catch {}
     s.gracze.forEach(p => this.wyslijDo(p));
     this.naWidok(this.gra.widok(this.ja().id));
@@ -101,7 +101,7 @@ export class Gosc {
     }, 1300);
   }
   async pub(o) { if (this.t) this.siec.wyslij(this.t, await szyfruj(this.k, { pid: this.pid, ...o })); }
-  hej() { return this.pub({ t: 'hej', nick: this.nick, av: this.av, byl: this.byl, wer: 2 }); }
+  hej() { return this.pub({ t: 'hej', nick: this.nick, av: this.av, byl: this.byl, wer: WERSJA }); }
   odbierz(m) {
     if (this.koniec) return;
     if (m.blad) return this.stop(m.blad);

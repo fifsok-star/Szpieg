@@ -448,32 +448,32 @@ Słoik|kuchnia|🫙
 Solniczka|kuchnia|🧂
 Kieliszek|kuchnia|🍷
 Butelka dla niemowlaka|kuchnia|🍼
-Pizza|jedzenie|🍕
-Kanapka|jedzenie|🥪
-Hot dog|jedzenie|🌭
-Pierogi|jedzenie|🥟
-Sushi|jedzenie|🍣
-Jajko|jedzenie|🥚
-Ser|jedzenie|🧀
-Chleb|jedzenie|🍞
-Miód|jedzenie|🍯
-Lody|jedzenie|🍦
-Tort|jedzenie|🎂
-Pączek|jedzenie|🍩
-Czekolada|jedzenie|🍫
-Lizak|jedzenie|🍭
-Popcorn|jedzenie|🍿
-Banan|jedzenie|🍌
-Arbuz|jedzenie|🍉
-Cytryna|jedzenie|🍋
-Truskawka|jedzenie|🍓
-Ananas|jedzenie|🍍
-Czosnek|jedzenie|🧄
-Cebula|jedzenie|🧅
-Papryczka chili|jedzenie|🌶️
-Marchewka|jedzenie|🥕
-Grzyb|jedzenie|🍄
-Kokos|jedzenie|🥥
+Rolki|sport|🛼
+Okno|dom|🪟
+Saksofon|muzyka|🎷
+Torebka damska|ubrania|👜
+Sztylet|inne|🗡️
+Klawiatura|elektronika|⌨️
+Myszka komputerowa|elektronika|🖱️
+Skrzynka na listy|dom|📫
+Stoper|sport|⏱️
+Koło ratunkowe|sport|🛟
+Wachlarz|codzienne|🪭
+Kłębek wełny|zabawa|🧶
+Płyta CD|elektronika|💿
+Bumerang|zabawa|🪃
+Pułapka na myszy|dom|🪤
+Dyskietka|elektronika|💾
+Strój kąpielowy|ubrania|🩱
+Karton|codzienne|📦
+Kozaki|ubrania|👢
+Piłka do kosza|sport|🏀
+Hak|narzedzia|🪝
+Kamizelka odblaskowa|ubrania|🦺
+Dowód osobisty|codzienne|🪪
+Pistolet na wodę|zabawa|🔫
+Grzyb|natura|🍄
+Marakasy|muzyka|🪇
 Czapka z daszkiem|ubrania|🧢
 Kapelusz|ubrania|🎩
 Szalik|ubrania|🧣
@@ -569,13 +569,518 @@ Kotwica|inne|⚓
 Trumna|inne|⚰️
 Znak stopu|inne|🛑
 Sygnalizacja świetlna|inne|🚦
-Dystrybutor paliwa|inne|⛽`;
+Dystrybutor paliwa|inne|⛽
+Płaszcz|ubrania|🧥
+Flet|muzyka|🪈
+Telefon stacjonarny|elektronika|☎️
+Probówka|nauka|🧪
+Lampion|dom|🏮
+Kokarda|codzienne|🎀
+Kij hokejowy|sport|🏒
+Rakietka do ping-ponga|sport|🏓
+Frisbee|zabawa|🥏
+Skuter|pojazdy|🛵
+Zegar na kominek|dom|🕰️
+Kula bilardowa|zabawa|🎱
+Tarcza rycerska|inne|🛡️
+Hełm wojskowy|ubrania|🪖
+Projektor filmowy|elektronika|📽️
+Kaseta wideo|elektronika|📼
+Kamera|elektronika|🎥
+Faks|biuro|📠
+Antena satelitarna|elektronika|📡
+Worek pieniędzy|inne|💰
+Kosz na pranie|lazienka|🧺
+Prysznic|lazienka|🚿
+Gogle ochronne|nauka|🥽
+Kimono|ubrania|🥋
+Korale|ubrania|📿
+Urna wyborcza|biuro|🗳️
+Jednoręki bandyta|zabawa|🎰
+Dżojstik|elektronika|🕹️
+Tarcza do rzutek|zabawa|🎯
+Kilof|narzedzia|⛏️
+Szpulka nici|codzienne|🧵
+Klaps filmowy|biuro|🎬
+Maska teatralna|zabawa|🎭
+Bukiet kwiatów|natura|💐
+Koszulka|ubrania|👕
+Krótkie spodenki|ubrania|🩳
+Biret|ubrania|🎓
+Piniata|zabawa|🪅
+Magiczna różdżka|zabawa|🪄`;
+const PANSTWA_TXT = `
+Albania|europa|🇦🇱 🦅 🏖️
+Andora|europa|🇦🇩 ⛷️ 🛍️
+Austria|europa|🇦🇹 🎻 ⛷️
+Belgia|europa|🇧🇪 🧇 🍟
+Białoruś|europa|🇧🇾 🚜 🥔
+Bośnia i Hercegowina|europa|🇧🇦 🌉 ☕
+Bułgaria|europa|🇧🇬 🌹 🏖️
+Chorwacja|europa|🇭🇷 ⛵ 🏖️
+Cypr|europa|🇨🇾 🐈 🏖️
+Czarnogóra|europa|🇲🇪 ⛰️ 🏖️
+Czechy|europa|🇨🇿 🍺 🏰
+Dania|europa|🇩🇰 🧜‍♀️ 🚲
+Estonia|europa|🇪🇪 💻 🌲
+Finlandia|europa|🇫🇮 🧖 🦌
+Francja|europa|🇫🇷 🥐 🧀
+Grecja|europa|🇬🇷 🏛️ 🫒
+Gruzja|europa|🇬🇪 🥟 🍷
+Hiszpania|europa|🇪🇸 💃 🥘
+Holandia|europa|🇳🇱 🌷 🚲
+Irlandia|europa|🇮🇪 ☘️ 🍺
+Islandia|europa|🇮🇸 🌋 🐳
+Liechtenstein|europa|🇱🇮 🏰 🏔️
+Litwa|europa|🇱🇹 🏀 🥔
+Luksemburg|europa|🇱🇺 🏦 🏰
+Łotwa|europa|🇱🇻 🏒 🌲
+Macedonia Północna|europa|🇲🇰 ☀️ 🍇
+Malta|europa|🇲🇹 ⛵ ⛪
+Mołdawia|europa|🇲🇩 🍇 🍷
+Monako|europa|🇲🇨 🏎️ 🎰
+Niemcy|europa|🇩🇪 🥨 🍺
+Norwegia|europa|🇳🇴 🐟 ⛷️
+Polska|europa|🇵🇱 🥟 🦬
+Portugalia|europa|🇵🇹 🐟 🏄
+Rosja|europa|🇷🇺 🪆 🐻
+Rumunia|europa|🇷🇴 🧛 🏰
+San Marino|europa|🇸🇲 🏰 ⛰️
+Serbia|europa|🇷🇸 🎾 🍖
+Słowacja|europa|🇸🇰 🏔️ 🐑
+Słowenia|europa|🇸🇮 🐝 ⛷️
+Szwajcaria|europa|🇨🇭 🧀 ⌚
+Szwecja|europa|🇸🇪 🫎 🛋️
+Turcja|europa|🇹🇷 🥙 🕌
+Ukraina|europa|🇺🇦 🌻 🌾
+Watykan|europa|🇻🇦 ⛪ 🔑
+Węgry|europa|🇭🇺 🌶️ ♨️
+Wielka Brytania|europa|🇬🇧 ☕ 💂
+Włochy|europa|🇮🇹 🍕 🛵
+Arabia Saudyjska|azja|🇸🇦 🛢️ 🐪
+Armenia|azja|🇦🇲 ⛰️ 🍑
+Azerbejdżan|azja|🇦🇿 🔥 🛢️
+Bangladesz|azja|🇧🇩 🐅 👕
+Chiny|azja|🇨🇳 🐼 🥡
+Filipiny|azja|🇵🇭 🏝️ 🥭
+Indie|azja|🇮🇳 🛕 🍛
+Indonezja|azja|🇮🇩 🌋 🦎
+Irak|azja|🇮🇶 🏺 🛢️
+Iran|azja|🇮🇷 🐈 🕌
+Izrael|azja|🇮🇱 🧆 🏖️
+Japonia|azja|🇯🇵 🍣 🗻
+Jordania|azja|🇯🇴 🏜️ 🐪
+Kambodża|azja|🇰🇭 🛕 🐘
+Katar|azja|🇶🇦 ⚽ 🛢️
+Kazachstan|azja|🇰🇿 🐎 🚀
+Korea Południowa|azja|🇰🇷 🎤 📱
+Korea Północna|azja|🇰🇵 🚀 🎖️
+Laos|azja|🇱🇦 🐘 🌾
+Liban|azja|🇱🇧 🌲 🧆
+Malediwy|azja|🇲🇻 🏝️ 🤿
+Malezja|azja|🇲🇾 🏙️ 🌴
+Mongolia|azja|🇲🇳 🐎 🛖
+Nepal|azja|🇳🇵 🏔️ 🧗
+Oman|azja|🇴🇲 🐪 🕌
+Pakistan|azja|🇵🇰 🏏 🏔️
+Singapur|azja|🇸🇬 🦁 🏙️
+Sri Lanka|azja|🇱🇰 🍵 🐘
+Tajlandia|azja|🇹🇭 🐘 🥥
+Uzbekistan|azja|🇺🇿 🕌 🍈
+Wietnam|azja|🇻🇳 🍜 🛵
+Zjednoczone Emiraty Arabskie|azja|🇦🇪 🏙️ 🐪
+Algieria|afryka|🇩🇿 🏜️ 🐪
+Botswana|afryka|🇧🇼 🐘 💎
+Egipt|afryka|🇪🇬 🐪 🏺
+Etiopia|afryka|🇪🇹 ☕ 🏃
+Ghana|afryka|🇬🇭 🍫 ⚽
+Kamerun|afryka|🇨🇲 🦁 ⚽
+Kenia|afryka|🇰🇪 🦒 🏃
+Madagaskar|afryka|🇲🇬 🐒 🦎
+Maroko|afryka|🇲🇦 🍵 🐪
+Mauritius|afryka|🇲🇺 🦤 🏝️
+Namibia|afryka|🇳🇦 🏜️ 🐆
+Nigeria|afryka|🇳🇬 🎬 🛢️
+RPA|afryka|🇿🇦 🦁 💎
+Senegal|afryka|🇸🇳 🥁 🐟
+Seszele|afryka|🇸🇨 🐢 🏝️
+Tanzania|afryka|🇹🇿 🗻 🦓
+Tunezja|afryka|🇹🇳 🌴 🏖️
+Uganda|afryka|🇺🇬 🦍 🍌
+Wybrzeże Kości Słoniowej|afryka|🇨🇮 🐘 🍫
+Wyspy Zielonego Przylądka|afryka|🇨🇻 🏝️ 🪁
+Zambia|afryka|🇿🇲 🦛 🌊
+Argentyna|ameryka|🇦🇷 ⚽ 🥩
+Bahamy|ameryka|🇧🇸 🐖 🏝️
+Barbados|ameryka|🇧🇧 🏝️ 🎤
+Boliwia|ameryka|🇧🇴 🦙 🧂
+Brazylia|ameryka|🇧🇷 ⚽ 🦜
+Chile|ameryka|🇨🇱 🗿 🍷
+Dominikana|ameryka|🇩🇴 🌴 ⚾
+Ekwador|ameryka|🇪🇨 🍌 🐢
+Gwatemala|ameryka|🇬🇹 🌋 ☕
+Jamajka|ameryka|🇯🇲 🎶 🏃
+Kanada|ameryka|🇨🇦 🍁 🏒
+Kolumbia|ameryka|🇨🇴 ☕ 🦜
+Kostaryka|ameryka|🇨🇷 🦥 🌴
+Kuba|ameryka|🇨🇺 🚗 🎺
+Meksyk|ameryka|🇲🇽 🌮 🌵
+Panama|ameryka|🇵🇦 🚢 👒
+Paragwaj|ameryka|🇵🇾 🧉 🐄
+Peru|ameryka|🇵🇪 🦙 ⛰️
+Stany Zjednoczone|ameryka|🇺🇸 🍔 🗽
+Urugwaj|ameryka|🇺🇾 ⚽ 🐄
+Wenezuela|ameryka|🇻🇪 🛢️ 👸
+Australia|oceania|🇦🇺 🦘 🏄
+Fidżi|oceania|🇫🇯 🏉 🏝️
+Nowa Zelandia|oceania|🇳🇿 🥝 🐑`;
+const ZAWODY_TXT = `
+Strażak|sluzby|👨‍🚒 🚒 🔥
+Policjant|sluzby|👮 🚓 🚨
+Żołnierz|sluzby|🪖 🎖️ 🥾
+Ratownik medyczny|sluzby|🚑 🩺 ⛑️
+Ratownik wodny|sluzby|🛟 🏊 🏖️
+Strażnik więzienny|sluzby|🗝️ ⛓️ 👮
+Celnik|sluzby|🛂 🧳 👮
+Ochroniarz|sluzby|🕶️ 🚪 💪
+Detektyw|sluzby|🔍 👣 🎩
+Nurek|sluzby|🤿 🐠 ⚓
+Lekarz|zdrowie|👨‍⚕️ 🩺 💊
+Pielęgniarka|zdrowie|👩‍⚕️ 💉 🩹
+Chirurg|zdrowie|😷 🫀 🧤
+Dentysta|zdrowie|🦷 🪥 👨‍⚕️
+Okulista|zdrowie|👁️ 👓 👩‍⚕️
+Weterynarz|zdrowie|🐕 🩺 🐈
+Farmaceuta|zdrowie|💊 👩‍🔬 🧪
+Położna|zdrowie|👶 🍼 👩‍⚕️
+Psycholog|zdrowie|🛋️ 💭 🧠
+Fizjoterapeuta|zdrowie|🦴 💪 👨‍⚕️
+Masażysta|zdrowie|💆 🧴 🕯️
+Dietetyk|zdrowie|🥗 🍎 📋
+Kucharz|gastronomia|👨‍🍳 🍳 🔪
+Kelner|gastronomia|🤵 🍽️ 🥂
+Barman|gastronomia|🍸 🍹 🤵
+Barista|gastronomia|☕ 🥛 👩‍🍳
+Cukiernik|gastronomia|👩‍🍳 🧁 🎂
+Piekarz|gastronomia|🥖 👨‍🍳 🥐
+Rzeźnik|gastronomia|🥩 🔪 🐖
+Sommelier|gastronomia|🍷 🍇 👃
+Lodziarz|gastronomia|🍦 🛵 ☀️
+Krytyk kulinarny|gastronomia|⭐ 🍽️ 📝
+Rolnik|natura|👨‍🌾 🚜 🌽
+Ogrodnik|natura|👩‍🌾 🌷 🪴
+Leśniczy|natura|🌲 🦌 🥾
+Drwal|natura|🪓 🌲 🪵
+Rybak|natura|🎣 🐟 🚤
+Pszczelarz|natura|🐝 🍯 🌼
+Pasterz|natura|🐑 🐕 🏔️
+Treser psów|natura|🐶 🦴 🎾
+Opiekun zwierząt w zoo|natura|🦁 🐒 🪣
+Florysta|natura|💐 🎀 ✂️
+Nauczyciel|nauka|👨‍🏫 📚 🍎
+Przedszkolanka|nauka|👩‍🏫 🧸 🖍️
+Bibliotekarz|nauka|📚 🤫 👓
+Naukowiec|nauka|👨‍🔬 🔬 🧪
+Archeolog|nauka|🏺 🦴 ⛏️
+Astronom|nauka|🔭 🪐 🌌
+Astronauta|nauka|👨‍🚀 🚀 🌍
+Tłumacz|nauka|🗣️ 📖 🌍
+Instruktor jazdy|nauka|🚗 🛑 📋
+Instruktor tańca|nauka|🕺 💃 🎶
+Trener personalny|nauka|🏋️ 💪 ⏱️
+Kierowca autobusu|transport|🚌 🚏 🎫
+Kierowca ciężarówki|transport|🚛 🛣️ ☕
+Taksówkarz|transport|🚕 🗺️ 💺
+Maszynista|transport|🚂 🛤️ 🚉
+Motorniczy|transport|🚋 🚏 🛤️
+Pilot|transport|👨‍✈️ ✈️ ☁️
+Stewardesa|transport|👩‍✈️ 🛫 🧳
+Kontroler lotów|transport|📡 ✈️ 🎧
+Kapitan statku|transport|🚢 ⚓ 👨‍✈️
+Marynarz|transport|⛵ ⚓ 🧭
+Kurier|transport|📦 🚚 🚪
+Listonosz|transport|📬 ✉️ 🚲
+Dostawca pizzy|transport|🍕 🛵 🚪
+Kontroler biletów|transport|🎫 🚋 🧐
+Gondolier|transport|🛶 🎶 🌉
+Operator dźwigu|rzemioslo|🏗️ 👷 🧱
+Mechanik samochodowy|rzemioslo|👨‍🔧 🚗 🔧
+Hydraulik|rzemioslo|🚰 🔧 🪠
+Elektryk|rzemioslo|💡 🔌 ⚡
+Stolarz|rzemioslo|🪚 🪑 🪵
+Spawacz|rzemioslo|👨‍🏭 🔥 🔩
+Ślusarz|rzemioslo|🔑 🔒 🔧
+Kowal|rzemioslo|🔨 🔥 🐴
+Krawiec|rzemioslo|🧵 🪡 👔
+Szewc|rzemioslo|👞 🔨 🥾
+Zegarmistrz|rzemioslo|⌚ 🕰️ 🔍
+Jubiler|rzemioslo|💍 💎 🔍
+Kominiarz|rzemioslo|🎩 🧹 🏠
+Budowlaniec|rzemioslo|👷 🧱 🏗️
+Malarz pokojowy|rzemioslo|🖌️ 🪜 🪣
+Dekarz|rzemioslo|🏠 🔨 🪜
+Architekt|rzemioslo|📐 🏠 ✏️
+Górnik|rzemioslo|⛏️ 👷 🪨
+Lutnik|rzemioslo|🎻 🪚 🪵
+Garncarz|rzemioslo|🏺 🫖 🔥
+Fryzjer|uslugi|💇 ✂️ 💈
+Kosmetyczka|uslugi|💅 💄 🧴
+Tatuażysta|uslugi|🐉 🖋️ 💪
+Sprzedawca|uslugi|🛍️ 💵 👔
+Kasjer|uslugi|🛒 💳 🧾
+Recepcjonista|uslugi|🛎️ 🏨 🔑
+Pokojówka|uslugi|🛏️ 🧺 🧹
+Sprzątacz|uslugi|🧹 🧽 🪣
+Śmieciarz|uslugi|🗑️ ♻️ 🚛
+Opiekunka do dzieci|uslugi|🧑‍🍼 👶 🧸
+Przewodnik wycieczek|uslugi|🗺️ 🚩 📷
+Przewodnik górski|uslugi|🏔️ 🧗 🧭
+Grabarz|uslugi|⚰️ 🪦 🌹
+Dozorca|uslugi|🔦 🗝️ 🧹
+Wróżka|uslugi|🔮 🃏 🌙
+Organizator wesel|uslugi|💒 💐 📋
+Telemarketer|uslugi|📞 🎧 💬
+Parkingowy|uslugi|🅿️ 🚗 🎫
+Szatniarz|uslugi|🧥 🎫 🧣
+Adwokat|biuro|⚖️ 💼 👨‍💼
+Sędzia|biuro|👨‍⚖️ ⚖️ 📜
+Notariusz|biuro|📜 🖋️ 💼
+Komornik|biuro|💸 🏠 📦
+Księgowy|biuro|🧮 🧾 📊
+Bankier|biuro|🏦 💰 👨‍💼
+Makler giełdowy|biuro|📈 💹 📞
+Sekretarka|biuro|👩‍💼 📞 🗂️
+Dyrektor|biuro|👨‍💼 📈 ☕
+Rekruter|biuro|🤝 📄 👔
+Agent nieruchomości|biuro|🏡 🔑 🤝
+Urzędnik|biuro|🗄️ 📑 ☕
+Polityk|biuro|🏛️ 🎙️ 👔
+Dyplomata|biuro|🥂 🌍 🤝
+Programista|technika|👨‍💻 ⌨️ ☕
+Grafik komputerowy|technika|🖥️ 🎨 🖱️
+Haker|technika|💻 👾 🔓
+Tester gier|technika|🎮 🪲 👾
+Konstruktor robotów|technika|🤖 ⚙️ 🔩
+Dziennikarz|media|📰 🎤 ✍️
+Prezenter telewizyjny|media|📺 🎤 👔
+Pogodynka|media|🌦️ 👩‍💼 ☂️
+Fotograf|media|📸 🖼️ 💡
+Aktor|media|🎭 🎬 ⭐
+Reżyser|media|🎬 📣 🎥
+Kaskader|media|🏍️ 💥 🎬
+Influencer|media|🤳 ❤️ 📱
+Youtuber|media|📹 🎮 👍
+Komik|media|😂 🎤 🎭
+Modelka|media|👠 👗 📸
+Projektant mody|media|👗 ✏️ 🧵
+Piosenkarz|sztuka|👨‍🎤 🎤 🎶
+DJ|sztuka|🎧 💿 🔊
+Dyrygent|sztuka|🎼 🎻 🤵
+Skrzypek|sztuka|🎻 🎶 🤵
+Pianista|sztuka|🎹 🎼 🤵
+Perkusista|sztuka|🥁 🎸 🔊
+Baletnica|sztuka|🩰 🦢 🎶
+Artysta malarz|sztuka|👨‍🎨 🎨 🖼️
+Rzeźbiarz|sztuka|🗿 🔨 👨‍🎨
+Pisarz|sztuka|✍️ 📖 ☕
+Autor komiksów|sztuka|💬 ✏️ 🦸
+Klaun|rozrywka|🤡 🎪 🎈
+Magik|rozrywka|🪄 🎩 🐇
+Żongler|rozrywka|🤹 🎪 🔥
+Akrobata|rozrywka|🤸 🎪 ⭐
+Krupier|rozrywka|🎰 🎲 🃏
+Animator dla dzieci|rozrywka|🎈 🎨 🤹
+Piłkarz|sport|⚽ 👟 🥅
+Bokser|sport|🥊 🏆 🩹
+Skoczek narciarski|sport|⛷️ 🏔️ ❄️
+Kierowca rajdowy|sport|🏎️ 🏁 🏆
+Kolarz|sport|🚴 🚲 🏔️
+Tenisista|sport|🎾 🏆 👟
+Koszykarz|sport|⛹️ 🏀 👟
+Dżokej|sport|🏇 🐎 🏆
+Sędzia piłkarski|sport|🟨 🟥 ⚽
+Szachista|sport|♟️ 🧠 ⏱️
+Prezydent|inne|🎖️ 🏛️ ✍️
+Król|inne|🤴 👑 🏰
+Ksiądz|inne|⛪ 📖 🕯️
+Święty Mikołaj|inne|🎅 🎁 🦌
+Pirat|inne|🏴‍☠️ 🦜 🗡️
+Kowboj|inne|🤠 🐎 🌵
+Rycerz|inne|🛡️ ⚔️ 🐎
+Ninja|inne|🥷 🌙 ⭐
+Superbohater|inne|🦸 🌃 💥`;
+const JEDZENIE_TXT = `
+Pizza|dania|🍕 🧀 🍅
+Pierogi|dania|🥟 🧅 🍽️
+Hot dog|dania|🌭 🍟 🥤
+Hamburger|dania|🍔 🥤 🍟
+Frytki|dania|🍟 🥔 🧂
+Kebab|dania|🥙 🔥 🧅
+Burrito|dania|🌯 🫘 🌶️
+Tacos|dania|🌮 🌶️ 🥑
+Sushi|dania|🍣 🥢 🐟
+Spaghetti|dania|🍝 🍅 🧀
+Lasagne|dania|🧀 🍅 🍝
+Ramen|dania|🍜 🥢 🥚
+Kotlet schabowy|dania|🍖 🥔 🥬
+Kurczak z rożna|dania|🍗 🔥 🐔
+Stek|dania|🥩 🔥 🔪
+Żeberka|dania|🍖 🔥 🍯
+Bigos|dania|🍲 🥬 🍄
+Gołąbki|dania|🥬 🍚 🍅
+Placki ziemniaczane|dania|🥔 🥞 🍳
+Naleśniki|dania|🥞 🍓 🍯
+Racuchy|dania|🥞 🍎 🥛
+Zapiekanka|dania|🥖 🧀 🍄
+Leczo|dania|🫑 🍅 🍲
+Gulasz|dania|🍲 🥩 🌶️
+Risotto|dania|🍚 🍄 🧀
+Paella|dania|🥘 🦐 🍋
+Ryba z frytkami|dania|🐟 🍟 🍋
+Śledź|dania|🐟 🧅 🥛
+Karp|dania|🐟 🎄 🛁
+Łosoś|dania|🐟 🍋 🐻
+Krewetki|dania|🦐 🍤 🍋
+Ośmiornica|dania|🐙 🍋 🫒
+Kalmary|dania|🦑 🍤 🍋
+Małże|dania|🦪 🍋 🌊
+Homar|dania|🦞 🧈 🍷
+Krab|dania|🦀 🍋 🏖️
+Ślimaki|dania|🐌 🧄 🍷
+Żabie udka|dania|🐸 🧄 🍷
+Curry|dania|🍛 🌶️ 🍚
+Falafel|dania|🧆 🥙 🥒
+Hummus|dania|🫓 🫘 🫒
+Fondue|dania|🫕 🧀 🥖
+Sajgonki|dania|🥢 🥬 🦐
+Zupka chińska|dania|🍜 ⏱️ 🌶️
+Jajecznica|dania|🍳 🥚 🥓
+Jajko sadzone|dania|🍳 🥔 🥛
+Jajko na miękko|dania|🥚 🥄 ⏱️
+Golonka|dania|🍖 🍺 🥬
+Tatar|dania|🥩 🥚 🧅
+Boczek|dania|🥓 🔥 🐖
+Kiełbasa z ogniska|dania|🔥 🌭 🌲
+Szaszłyk|dania|🍢 🔥 🫑
+Rosół|zupy|🍲 🐔 🥕
+Zupa pomidorowa|zupy|🍅 🥣 🍚
+Żurek|zupy|🥣 🥚 🌭
+Barszcz czerwony|zupy|🥣 🥟 🎄
+Zupa ogórkowa|zupy|🥒 🥣 🥔
+Zupa grzybowa|zupy|🍄 🥣 🌲
+Grochówka|zupy|🫛 🥣 🪖
+Zupa dyniowa|zupy|🎃 🥣 🍂
+Zupa cebulowa|zupy|🧅 🥣 🧀
+Kapuśniak|zupy|🥬 🥣 🥓
+Chłodnik|zupy|🥣 🧊 🥒
+Chleb|pieczywo|🍞 🧈 🌾
+Bagietka|pieczywo|🥖 🧀 🍷
+Rogalik|pieczywo|🥐 🍓 ☕
+Precel|pieczywo|🥨 🧂 🍺
+Obwarzanek|pieczywo|🥯 🐉 🧂
+Kanapka|pieczywo|🥪 🎒 🧈
+Tost|pieczywo|🍞 🧀 🔥
+Ser|nabial|🧀 🐄 🐭
+Oscypek|nabial|🧀 🐑 🏔️
+Masło|nabial|🧈 🍞 🐄
+Jogurt|nabial|🥛 🍓 🥄
+Jajko|nabial|🥚 🐔 🧺
+Gofry|slodycze|🧇 🍓 🏖️
+Tort|slodycze|🎂 🎈 🎁
+Sernik|slodycze|🍰 🧀 ☕
+Szarlotka|slodycze|🥧 🍎 🍨
+Piernik|slodycze|🍪 🍯 🎄
+Ciastko|slodycze|🍪 🥛 🍫
+Babeczka|slodycze|🧁 🍒 🎈
+Pączek|slodycze|🍩 🌹 ☕
+Czekolada|slodycze|🍫 🌰 ❤️
+Lody|slodycze|🍦 🍨 ☀️
+Sorbet|slodycze|🍧 🍋 ☀️
+Lizak|slodycze|🍭 🌈 👅
+Cukierek|slodycze|🍬 🎁 🦷
+Żelki|slodycze|🐻 🍬 🌈
+Wata cukrowa|slodycze|☁️ 🍭 🎡
+Guma do żucia|slodycze|🫧 🍬 👄
+Budyń|slodycze|🍮 🥄 🥛
+Galaretka|slodycze|🍮 🍓 🌈
+Tiramisu|slodycze|☕ 🍰 🍫
+Jajko z niespodzianką|slodycze|🥚 🎁 🍫
+Krówki|slodycze|🐄 🍬 🥛
+Miód|slodycze|🍯 🐝 🌼
+Dżem|slodycze|🫙 🍓 🍞
+Krem czekoladowy|slodycze|🫙 🍫 🍞
+Masło orzechowe|slodycze|🥜 🫙 🍞
+Syrop klonowy|slodycze|🍁 🥞 🍯
+Ciasteczko z wróżbą|slodycze|🥠 🔮 🥡
+Popcorn|przekaski|🍿 🎬 🌽
+Chipsy|przekaski|🥔 📺 🧂
+Orzeszki|przekaski|🥜 🧂 🍺
+Kasztany|przekaski|🌰 🔥 🍂
+Oliwki|przekaski|🫒 🍸 ☀️
+Płatki z mlekiem|przekaski|🥣 🥛 🌅
+Owsianka|przekaski|🥣 🌾 🍌
+Sałatka|przekaski|🥗 🥒 🍅
+Sałatka jarzynowa|przekaski|🥗 🥕 🥚
+Sałatka owocowa|przekaski|🍇 🍓 🥝
+Jabłko|owoce|🍎 🐛 🌳
+Gruszka|owoce|🍐 🌳
+Banan|owoce|🍌 🐒 🌴
+Pomarańcza|owoce|🍊 ☀️ 🎄
+Cytryna|owoce|🍋 🍵 😖
+Arbuz|owoce|🍉 ☀️ 🔪
+Melon|owoce|🍈 🍖 ☀️
+Winogrona|owoce|🍇 🍷 🌿
+Truskawka|owoce|🍓 🍦 🧺
+Czereśnie|owoce|🍒 🌳 🐦
+Borówki|owoce|🫐 🌲 🥞
+Brzoskwinia|owoce|🍑 🌳 ☀️
+Mango|owoce|🥭 🌴 🍧
+Ananas|owoce|🍍 🌴 🍹
+Kokos|owoce|🥥 🌴 🏝️
+Kiwi|owoce|🥝 🐤 🌿
+Awokado|owoce|🥑 🍞 🌮
+Pomidor|warzywa|🍅 🌿 🧂
+Ogórek|warzywa|🥒 🌿 🥗
+Ogórek kiszony|warzywa|🥒 🫙 🧂
+Ziemniak|warzywa|🥔 🚜 🍟
+Marchewka|warzywa|🥕 🐇 ⛄
+Cebula|warzywa|🧅 😭 🔪
+Czosnek|warzywa|🧄 🧛 🤧
+Papryka|warzywa|🫑 🍕 🌿
+Papryczka chili|warzywa|🌶️ 🔥 🥵
+Kukurydza|warzywa|🌽 🚜 🍿
+Brokuł|warzywa|🥦 🌳 👶
+Sałata|warzywa|🥬 🐌 🥗
+Kapusta kiszona|warzywa|🫙 🥬 🧂
+Bakłażan|warzywa|🍆 🌿 🔥
+Groszek|warzywa|🫛 🌿 👸
+Fasola|warzywa|🫘 🌿 💨
+Dynia|warzywa|🎃 🍂 🕯️
+Batat|warzywa|🍠 🍟 🔥
+Imbir|warzywa|🫚 🍵 🤧
+Grzyby|warzywa|🍄 🌲 🧺
+Ryż|dodatki|🍚 🥢 🌾
+Ketchup|dodatki|🥫 🍟 🌭
+Majonez|dodatki|🫙 🥚 🍋
+Musztarda|dodatki|🫙 🌭 🍺
+Sól|dodatki|🧂 🥨 🌊
+Konserwa|dodatki|🥫 ⛺ 🐟
+Karma dla psa|dodatki|🐕 🦴 🥫`;
 
 const parse = (txt, kat) => txt.trim().split('\n').map((l, i) => {
   const [nazwa, grupa, e] = l.split('|');
   return { id: kat + i, kat, nazwa, grupa, img: e.trim().split(' ') };
 });
-export const HASLA = { miejsce: parse(MIEJSCA_TXT, 'miejsce'), rzecz: parse(RZECZY_TXT, 'rzecz') };
-export const AWATARY = ['🦊','🐸','🐼','🐯','🐨','🦁','🐷','🐵','🐙','🦉','🐧','🦄','🐲','🐰','🐻','🤖','👽','👻','🐱','🐶'];
-export const IKONY = ['🕵️','🏆','🤫','🎉','🔗','🎯','💨','👀','📱','🔇','🔊','👑','🥇','🥈','🥉','🙈'];
+export const HASLA = { miejsce: parse(MIEJSCA_TXT, 'miejsce'), rzecz: parse(RZECZY_TXT, 'rzecz'), 'państwo': parse(PANSTWA_TXT, 'państwo'), 'zawód': parse(ZAWODY_TXT, 'zawód'), jedzenie: parse(JEDZENIE_TXT, 'jedzenie') };
+// klucz pasuje do zdań „co to za…” i „reszta widzi…”
+export const KATEGORIE = { miejsce: ['Miejsca', '🏝️'], rzecz: ['Rzeczy', '🎁'], 'zawód': ['Zawody', '👨‍🚒'], jedzenie: ['Jedzenie', '🍕'], 'państwo': ['Państwa', '🌍', 'dla zaawansowanych'] };
+export const BAZOWE = ['miejsce', 'rzecz', 'zawód', 'jedzenie']; // włączone na start
+export const AWATARY_GRUPY = {
+  'Zwierzęta': ['🦊','🐸','🐼','🐯','🐨','🦁','🐷','🐵','🐙','🦉','🐧','🦄','🐲','🐰','🐻','🐱','🐶','🐻‍❄️','🐺','🦝','🐮','🐭','🐹','🐴','🐗','🐔','🐥','🦆','🦜','🦩','🦚','🦇','🐝','🦋','🐞','🐌','🐢','🐍','🐊','🦖','🦕','🦀','🦑','🐡','🐠','🐬','🐳','🦈','🐘','🦒','🦓','🦔','🦥','🦦','🦙','🦘','🐑','🦍','🐿️','🫎'],
+  Postacie: ['🤖','👽','👻','💀','🎃','🤡','😈','👹','👺','👾','🧛','🧟','🧙‍♂️','🧙‍♀️','🧚','🧜‍♀️','🧞','🧝','🥷','🦸‍♂️','🦸‍♀️','🦹','🤴','👸','🧑‍🚀','💂','🎅','⛄','🧌','🧸'],
+  Inne: ['😎','🤓','🥸','🤠','🥳','🤩','😜','🤪','😴','🤯','🥶','🤑','😇','🙃','🫠','🍕','🍩','🍔','🍄','🌵','🌻','🍉','🍍','🥑','🍓','🌶️','🔥','⭐','🌈','🚀']
+};
+export const AWATARY = Object.values(AWATARY_GRUPY).flat();
+export const losowyAwatar = zajete => { const W = AWATARY_GRUPY['Zwierzęta'].filter(a => !zajete.includes(a)); return W[Math.floor(Math.random() * W.length)]; };
+export const IKONY = ['👈','🕵️','🏆','🤫','🎉','🔗','🎯','💨','👀','📱','🔇','🔊','👑','🥇','🥈','🥉','🙈'];
 export const plik = e => 'img/' + [...e].map(c => c.codePointAt(0).toString(16).padStart(4,'0')).join('-') + '.webp';
