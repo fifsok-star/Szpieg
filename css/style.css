@@ -140,3 +140,11 @@ html,body{overflow:hidden}.pod{min-width:0}
 @media (max-width:345px){.kateg{gap:6px}.kateg button{font-size:14.5px;gap:6px;padding:6px 7px}.kateg img{width:25px;height:25px}.kateg i{width:20px;height:20px}}
 @media (max-height:640px){.kto .ja{width:58px;height:58px}.kto .ja img{width:44px;height:44px}.pole.nick{height:58px}}
 @media (max-height:430px){.logo{font-size:40px}}
+.pelny{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;text-align:center;animation:pelnyon .16s ease-out}
+.pelny.dobrze{background:var(--mieta);color:var(--tusz)}.pelny.zle{background:var(--malina);color:#fff}
+.pelny h2{font-size:min(calc(130vw/var(--dl)),84px);line-height:1;transform:rotate(-4deg);animation:pelnybum .3s cubic-bezier(.2,1.6,.4,1)}
+.pelny .kto2{display:flex}.pelny .kto2 span{width:min(48vw,220px);aspect-ratio:1;border-radius:50%;background:var(--papier);display:grid;place-items:center;border:6px solid var(--tusz);animation:pelnybum .3s cubic-bezier(.2,1.6,.4,1)}.pelny .kto2 span+span{margin-left:-14vw}.pelny .kto2 img{width:72%}
+.pelny.znika{opacity:0;transition:opacity .2s}
+@keyframes pelnyon{from{opacity:0}}@keyframes pelnybum{from{transform:scale(1.7) rotate(-4deg);opacity:0}}
+.pelny p{font-weight:700;font-size:min(8.5vw,38px);line-height:1.15;margin-top:-10px;max-width:100%;overflow-wrap:anywhere}
+@media (max-height:480px){.pelny{gap:16px}.pelny .kto2 span{width:32vh}.pelny .kto2 span+span{margin-left:-8vh}.pelny p{font-size:24px;margin:0}.pelny h2{font-size:42px}}
